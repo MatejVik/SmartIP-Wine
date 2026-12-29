@@ -10,6 +10,8 @@ Ve Finderu otevřít **Přejít → Přejít do složky** (⇧⌘G), zadat `~/Ap
 
 Manager automaticky prohledává síťová rozhraní. Na testovaném Macu byla současně aktivní Wi-Fi a USB Ethernet a obě zařízení byla dostupná na Ethernetu bez ručního přepínání. Pro zobrazení detailu vybrat jméno zařízení vlevo, pravý panel před výběrem čeká na zvolení reproduktoru. Hlasitost, zvukové profily, změny konfigurace ani přenos zvuku tento projekt neověřuje.
 
+Při **File → Query/refresh devices** jsme u obou zařízení zopakovali krátký stav Offline. Oba řádky se vrátily do Online ve stejné sekundě. Pokud zařízení po obnově zůstanou Offline, zkontrolovat spojení samostatně podle protokolu.
+
 - [Oprava zobrazení, sestavení a návrat](docs/zobrazeni.md)
 - [Výsledky měření stability a příčina krátkého Offline](docs/stabilita.md)
 

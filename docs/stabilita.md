@@ -65,4 +65,19 @@ Tím jsme potvrdili, že při obnově seznamu po startu se v logu může objevit
 
 U pětiminutového a tříminutového měření první verze skriptu skončila podle hodin před doběhnutím obou příkazů ping. V naměřeném rozsahu nejsou mezery v pořadových číslech. Bez souhrnu odeslaných paketů nepřisuzujeme neodebraným posledním vzorkům ani ztrátu, ani úspěch. Upravený watch.py vyčká s omezenou rezervou na dokončení. Výsledek 90/90 na každé straně byl ověřen s touto verzí.
 
-**Závěr.** Po opravě nebyl při běhu nainstalovaného Manageru pozorován samovolný přechod Online → Offline. Dočasný inicializační stav při kontrolovaném restartu proběhl i při nepřerušené inzerci služeb a souvislých odpovědích obou zařízení. Krátká obnova seznamu je nejpravděpodobnější vysvětlení dříve pozorovaného souběžného přechodu. Samostatný kontrolovaný pokus s ruční volbou Query/refresh devices v téže relaci nebyl potvrzen. Toto měření neověřuje dlouhodobý provoz, kvalitu zvuku, stabilitu streamů Dante ani PTP.
+## Ruční obnova ve stejné relaci
+
+Uživatel v otevřeném Manageru verze 1.0.43 spustil **File → Query/refresh devices** a potvrdil, že po této akci vidí oba reproduktory. Jde o relaci spouštěče 1.2 zahájenou ve 12:07:50. V celém souboru je jeden start aplikace. Bezprostředně po obnovení byla zaznamenána následující posloupnost.
+
+| Pozorování | Reproduktor A | Reproduktor B |
+| --- | --- | --- |
+| Stav před obnovou | Online | Online |
+| Speaker not found in event monitor během obnovy | 7 hlášení | 7 hlášení |
+| 12:11:53 | Offline → Initializing → Online | Offline → Initializing → Online |
+| Stav po obnově | Online | Online |
+
+Ověřeno podle identifikátorů obou zařízení a adres v lokálním logu. Čtrnáct hlášení patřilo výhradně této dvojici. Všechny změny stavu při ruční obnově mají stejnou sekundovou značku. Ve stejné relaci se neobjevila chyba Could not connect ani nový start procesu. Při tomto kliknutí nebylo v logu zastavení a nové spuštění prohlížeče Bonjour, zatímco v relaci z 11:49 tyto řádky byly. Není tedy nutné, aby se při každé obnově restartoval i samotný Bonjour.
+
+**Omezení.** Nezávislé měření skončilo ve 12:11:26, přibližně 27 sekund před zaznamenanou ruční obnovou. Při této konkrétní akci není k dispozici souběžný ping ani nativní odběr Bonjour. Při předchozím řízeném restartu souběžné měření běželo. V tříminutovém úseku bez ručního zásahu nedošlo k žádnému přechodu z Online do Offline.
+
+**Závěr.** Ruční obnova ve stejné relaci reprodukovala krátké Offline u obou zařízení. Posloupnost odpovídá tomu, že klient znovu sestavuje seznam a inicializuje jeho položky. To je pravděpodobným vysvětlením i pro 11:23:15, kdy se objevila stejná hlášení monitoru událostí a oba reproduktory se společně vrátily do Online. Přesná příčina události z 11:23 není doložena. Samotné krátké Offline při obnově není důkazem přerušení síťové linky či zvuku. Toto měření neověřuje dlouhodobý provoz, kvalitu zvuku, stabilitu streamů Dante ani PTP.
