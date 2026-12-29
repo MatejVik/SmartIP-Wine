@@ -2,17 +2,31 @@
 
 ## Posouzení z 29. 12. 2026
 
-**Aktualizaci přes Wine zatím nedoporučujeme.** U obou reproduktorů jsme ověřili nabídku aktualizace. Firmware jsme nestahovali, nespustili jsme přenos ani potvrzení a nezměnili jsme nastavení nebo napájení zařízení.
+**Aktualizace má větší přínos pro kus s 1.3.6.** Při plánované odstávce dává smysl sjednotit oba na 1.5.2 v nativních Windows. Přes Wine aktualizaci zatím nedoporučujeme. Firmware jsme nestahovali, nespustili jsme přenos ani potvrzení a nezměnili jsme nastavení nebo napájení zařízení.
 
 Smart IP Manager 1.0.43 v jedné relaci dvakrát zaznamenal stejnou nabídku pro oba reproduktory. V okně měly oba řádky stav **Update available** a zóna zobrazovala **Profile 0**. Obě služby Bonjour uváděly modelovou řadu 4430.
 
-| Údaj | Výsledek |
-| --- | --- |
-| Cílová verze pro oba kusy | `44x0-1.5.2-202608130829` ze 13. 8. 2026 |
-| Instalovaná verze | V logu nabídky ani v oznámení Bonjour není uvedena. Ověřit samostatně pro každý kus na kartě **Info → Software**. |
-| Firmware přijímače Dante | Genelec pro něj popisuje samostatný postup v Dante Controlleru. |
+| Řádek v době ověření | Model | Běžící firmware podle zařízení | Nabídka Manageru |
+| --- | --- | --- | --- |
+| Horní | 4430 | `44x0-1.4.5-202412161040` | `44x0-1.5.2-202608130829` |
+| Dolní | 4430 | `44x0-1.3.6-202302200900` | `44x0-1.5.2-202608130829` |
 
-[Seznam verzí Genelec Cloud](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/fwversions.php?upgrade_id=10&versions_limit=1) pro tuto skupinu zařízení při kontrole odpovídal logu. [Produktová stránka Manageru](https://www.genelec.com/smart-ip-manager) ještě uváděla 1.4.9 ze září 2025. Pro posouzení nabízené verze jsme použili [poznámky výrobce k přesnému sestavení 1.5.2](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.5.2-202608130829). Oba dotazy do cloudu načetly jen textová metadata. Seznam nejnovějších verzí se časem mění.
+Pořadí řádků se může po vyhledání změnit. Před případným zásahem kus identifikovat podle **Info → Software**. Polohu vlevo nebo vpravo v místnosti jsme neověřovali. Verze se týkají řídicí části Smart IP. Firmware přijímače Dante se spravuje samostatně.
+
+[Seznam verzí Genelec Cloud](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/fwversions.php?upgrade_id=10&versions_limit=16) pro tuto skupinu zařízení při kontrole odpovídal nabídce v logu. [Produktová stránka Manageru](https://www.genelec.com/smart-ip-manager) ještě uváděla 1.4.9 ze září 2025. Pro posouzení nabízené verze jsme použili [poznámky výrobce k přesnému sestavení 1.5.2 ze 13. 8. 2026](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.5.2-202608130829). Z cloudu jsme četli jen textová metadata. Katalog obsahoval [jiné sestavení 1.4.5](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.4.5-202411281053) než horní kus. Přesný rozdíl mezi těmito dvěma sestaveními výrobce v dostupných poznámkách nevysvětluje. Pro určení běžící verze má přednost odpověď zařízení.
+
+### Jak jsme ověřili běžící verze
+
+Adresy obou řádků jsme přiřadili k zařízením podle údajů v logu, místní tabulky sousedů a rozhraní USB Ethernetu. Ověřili jsme, že na řídicím portu neběží jiné spojení. [Příručka API na str. 9](https://applicationmarket.crestron.com/content/Help/Genelec/Smart_IP_API_Documentation.pdf#page=9) varuje před souběžnou komunikací z Manageru a API. Manager zůstal otevřený s dialogem Network. Jeho proces jsme na 0,336 s pozastavili a ověřili jeho pozastavení před každým dotazem. Tento způsob oddělení komunikace výrobce výslovně nepopisuje. Pro běžnou kontrolu doporučujeme přímo kartu Info, případně API po ukončení Manageru.
+
+Každý kus odpověděl HTTP 200 na jediný požadavek `GET /public/v1/device/info`. Z [odpovědi podle příručky API na str. 13](https://applicationmarket.crestron.com/content/Help/Genelec/Smart_IP_API_Documentation.pdf#page=13) jsme použili `fwId`, `model` a `upgradeId`. Oba kusy uvedly stejnou skupinu aktualizací 10. Po obnovení běhu Manageru zůstalo aktivní spojení s Bonjour a log hlásil oba kusy Online bez dalšího přechodu do Offline.
+
+### Rozhodnutí pro každý kus
+
+- **Dolní řádek, 1.3.6.** Aktualizaci doporučujeme naplánovat. Od této verze Genelec upravil [přesnost ukládání filtrů, časování úsporného režimu a spojení keep-alive](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.3.13-202311101136) a [DHCP při startu](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.3.19-202403071454). [Verze 1.4.0 až 1.4.2](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.4.2-202408150941) přidaly multicastové řízení a správu basů pro subwoofer, opravily navazování spojení TCP/IP a přidaly obnovu při určité chybě aktualizace. Na tuto novější obnovu se při prvním přechodu z 1.3.6 nelze spoléhat.
+- **Horní řádek, 1.4.5.** Sjednocení verzí je rozumné při stejné údržbě. Pokud při startu se síťovým vstupem není slyšet lupnutí a ponechání poslední hlasitosti není potřeba, je přínos menší. Pro oba kusy je relevantní změna chování profilu 0.
+
+V dostupném postupu jsme nenašli požadavek na meziverzi. Nabídka 1.5.2 sama o sobě neověřuje průběh přímého přechodu ze staršího firmwaru. Před případnou instalací použít nabídku aktuálního Manageru pro konkrétní kus a respektovat případné pokyny výrobce.
 
 ## Co může aktualizace změnit
 
