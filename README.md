@@ -14,6 +14,7 @@ Při **File → Query/refresh devices** jsme u obou zařízení zopakovali krát
 
 - [Oprava zobrazení, sestavení a návrat](docs/zobrazeni.md)
 - [Výsledky měření stability a příčina krátkého Offline](docs/stabilita.md)
+- [Firmware 44x0 1.5.2, změny a rizika aktualizace přes Wine](docs/firmware.md)
 
 ## Ukončení
 
