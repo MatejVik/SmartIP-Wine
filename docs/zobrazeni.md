@@ -52,3 +52,9 @@ Při první instalaci po dokončení originálního setupu Genelec ukončit Mana
 Před změnou ukončit program přes File → Exit, zálohovat projekty a přesunout složku SmartIP-Display i spouštěč do verzované zálohy. Aktualizovat originální aplikaci pouze původním instalátorem. Potom zopakovat přípravu kopie se stejnou verzí knihoven a prověřit kompatibilitu nové verze na obrazovce. Tento test je platný pouze pro 1.0.43.
 
 Pro návrat na tomto Macu po ukončení přesunout spouštěč 1.2 do zálohy a zkopírovat `~/Library/Application Support/SmartIP-Wine/Launcher-1.1.backup` zpět pod názvem `~/Applications/Smart IP Manager.app`. Verze 1.1 spouští původní instalaci se standardním DXGI a vrací také původní problém prázdného okna.
+
+## Ověření instalovaného balíčku
+
+Spouštěč verze 1.2 prošel kontrolou podpisu `codesign --verify --strict`. Po spuštění z uživatelských Aplikací bylo ověřeno, že SmartIP.exe je podřízeným procesem spouštěče a používá právě DXGI ze složky SmartIP-Display. V okně byly dva řádky Online, při pozdější vizuální kontrole zůstaly oba řádky viditelné s oznámením dostupné aktualizace. Spouštěč jsme nechali běžet.
+
+V oddělené pracovní složce byl znovu proveden stage.sh. Výsledná DLL byla po bajtech shodná s nasazenou knihovnou, kopie EXE s původním EXE. Opakované spuštění stage.sh nad stejným cílem a pokus sestavit již existující spouštěč oba skončily ochranou proti přepsání.

@@ -33,3 +33,36 @@ python3 -B scripts/watch.py "$NIC" "$IP_A" "$IP_B" --seconds 360 > "$TMPDIR/smar
 ```
 
 Skript používá pouze určené dvě adresy v přímo připojené síti. Každou sekundu odesílá ICMP s příslušnou zdrojovou adresou, sleduje oznámení Bonjour na zvoleném rozhraní a čte přírůstky logu. Test ověřuje dostupnost v okamžicích měření. Kratší přerušení mezi vzorky ani chyby samotné služby HTTP nelze tímto testem vyloučit.
+
+Souhrn lze získat příkazem `python3 -B scripts/report.py "$TMPDIR/smartip-monitor.jsonl"`. Skript kontroluje i ukončení obou měřicích procesů a odděluje první Offline nové relace od Offline po předchozím stavu Online.
+
+## Kontrola po opravě zobrazení
+
+[Změna vykreslování](zobrazeni.md) zajistila viditelný seznam při zkušebním běhu i při opakovaném spuštění přímo z nainstalovaného balíčku v uživatelských Aplikacích. U obou zařízení bylo na začátku vidět Online. Později se ve stejném sloupci zobrazilo Update available. Ruční volba rozhraní pro tento výsledek nebyla nutná. Zpřístupnění pro automatický výběr položek menu nebylo v použitém procesu dostupné, proto ruční rozbalovací nabídku nehodnotíme jako ověřenou.
+
+### Kontrolní restart a přechod do Offline
+
+Při záměrné výměně testovací instance za spouštěč 1.2 jsme nezávislé měření nepřerušovali. Požadavek na běžné zavření přes taskkill bez /F nezavřel okno, proto jsme po kontrole, že nebyl otevřen projekt ani dialog, ukončili testovací proces signálem TERM. Pro běžnou práci preferovat File → Exit.
+
+- Ve 12:07:50,96 začal nový log a vyhledávání Bonjour v Manageru.
+- Mezi 12:07:51,16 a 12:07:53,68 bylo 17 hlášení neznámého reproduktoru v monitoru událostí. V tomto pokusu všechna nastala před dokončením vyhledání obou reproduktorů.
+- Ve 12:07:53,99 jsme pro obě zařízení pozorovali první Offline a Initializing. Ve 12:07:54,09 jsme z logu přečetli oba stavy Online. Rozdíl přibližně 100 ms odpovídá jednomu vzorkovacímu intervalu čtečky logu, nejde o přesnou délku přechodu.
+- Nativní Bonjour během toho neodebral službu a oba reproduktory odpovídaly na ICMP. Ve 12:07:39,59 byly dvě vyšší odezvy okolo 79 ms v době mezi aplikacemi. Tato špička nepřipadala na čas inicializace.
+
+Tím jsme potvrdili, že při obnově seznamu po startu se v logu může objevit Offline, přestože zařízení je dostupné. Úvodní přechod při startu a skutečný přechod z předchozího Online v téže relaci se sledují zvlášť. U historické události z 11:49 jsou dva restarty vyhledávání silnou indicií. Pro záznam z 11:23 chybí časově sladěný síťový záznam. Zpětně nelze prokázat vytažení kabelu, restart zařízení ani konkrétní uživatelský úkon.
+
+## Dostupnost obou zařízení
+
+Časy jsou místní časy spuštění jednotlivých měření. Část měření probíhala současně. Časy trvání ani počty paketů proto nesčítáme jako jediný nepřetržitý běh. Označení A a B nahrazuje síťové identifikátory.
+
+| Začátek | Doba | A, B – odpovědi | A, B – průměr RTT (ms) | A, B – maximum (ms) | Pozorování |
+| --- | --- | --- | --- | --- | --- |
+| 11:51:23 | 6 min | 360/360, 360/360 | 0,530 / 0,630 | 18,814 / 44,682 | 0 % ztrát, žádné odebrání služby Bonjour. V okně přetrvávalo Uninitialized. |
+| 11:54:51 | 4 min | 240/240, 240/240 | 0,435 / 0,404 | 0,703 / 0,762 | Přechod do testovacího běhu bez Direct2D, žádná mezera v odpovědích. |
+| 12:04:14 | 5 min | 298, 298 | 0,732 / 0,700 | 78,971 / 79,035 | Záměrný restart na verzi 1.2. V obou řadách čísla 0 až 297 bez mezery, žádné odebrání služby. |
+| 12:08:26 | 3 min | 179, 179 | 0,496 / 0,477 | 0,934 / 0,973 | Spouštěč 1.2 bez restartu. Obě zařízení stále Online, žádné odebrání služby Bonjour. |
+| 12:09:49 | 90 s | 90/90, 90/90 | 0,535 / 0,464 | 1,062 / 0,950 | Samostatná kontrola dokončení obou měřicích procesů. Bez ztrát a bez Offline. |
+
+U pětiminutového a tříminutového měření první verze skriptu skončila podle hodin před doběhnutím obou příkazů ping. V naměřeném rozsahu nejsou mezery v pořadových číslech. Bez souhrnu odeslaných paketů nepřisuzujeme neodebraným posledním vzorkům ani ztrátu, ani úspěch. Upravený watch.py vyčká s omezenou rezervou na dokončení. Výsledek 90/90 na každé straně byl ověřen s touto verzí.
+
+**Závěr.** Po opravě nebyl při běhu nainstalovaného Manageru pozorován samovolný přechod Online → Offline. Dočasný inicializační stav při kontrolovaném restartu proběhl i při nepřerušené inzerci služeb a souvislých odpovědích obou zařízení. Krátká obnova seznamu je nejpravděpodobnější vysvětlení dříve pozorovaného souběžného přechodu. Samostatný kontrolovaný pokus s ruční volbou Query/refresh devices v téže relaci nebyl potvrzen. Toto měření neověřuje dlouhodobý provoz, kvalitu zvuku, stabilitu streamů Dante ani PTP.

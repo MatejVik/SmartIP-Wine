@@ -6,7 +6,12 @@ Cílem je používat Genelec Smart IP Manager 1.0.43 na Intel Macu bez restartu 
 
 Ve Finderu otevřít **Přejít → Přejít do složky** (⇧⌘G), zadat `~/Applications` a otevřít **Smart IP Manager.app**. Aplikace se spouští bez Terminálu. V horní liště macOS je během jejího běhu nabídka **Smart IP** s přístupem k souborům a možností ukončení.
 
-Na Macu s macOS 15.7.9 a Wine 11.0 se při startu přes spouštěč 1.1 připojily oba skutečné reproduktory do pěti sekund od začátku logu. Aplikace zaznamenala oba jako **Online**. Při jedné pozdější obnově byla obě zařízení přibližně sekundu Offline. Řádné ukončení přes File → Exit bylo ověřeno. Dlouhodobá stabilita, změny konfigurace, aktualizace firmwaru ani zvukový přenos nebyly součástí ověření.
+**Ověřená verze spouštěče 1.2** na macOS 15.7.9 a Wine 11.0 opravuje prázdné okno `Uninitialized… / root`. Při startu jsme viděli **Found 2 devices**, dva řádky v zóně **Default** a stav **Online** u obou. Pozdější zpráva **Update available** oznamuje dostupnou aktualizaci. V testu se firmware do zařízení nenahrával.
+
+Manager automaticky prohledává síťová rozhraní. Na testovaném Macu byla současně aktivní Wi-Fi a USB Ethernet a obě zařízení byla dostupná na Ethernetu bez ručního přepínání. Pro zobrazení detailu vybrat jméno zařízení vlevo, pravý panel před výběrem čeká na zvolení reproduktoru. Hlasitost, zvukové profily, změny konfigurace ani přenos zvuku tento projekt neověřuje.
+
+- [Oprava zobrazení, sestavení a návrat](docs/zobrazeni.md)
+- [Výsledky měření stability a příčina krátkého Offline](docs/stabilita.md)
 
 ## Ukončení
 

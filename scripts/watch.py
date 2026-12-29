@@ -109,12 +109,19 @@ try:
         spawn(label,["/sbin/ping","-n","-i","1","-c",str(args.seconds),"-W","800",
                      "-S",str(ranges[0].ip),str(addr)])
     buffers = dict.fromkeys(children,b"")
-    while time.monotonic() - start < args.seconds:
+    # macOS může naplánovat jednotlivé pingy o několik ms později.
+    # Po uplynutí cílové doby necháme doběhnout zadaný počet vzorků.
+    ping_running = {"A","B"}
+    deadline = args.seconds + min(60, max(5, args.seconds * 0.02))
+    while time.monotonic() - start < deadline:
+        if time.monotonic() - start >= args.seconds and not ping_running:
+            break
         app_changes()
         for key,_ in events.select(0.1):
             chunk = key.fileobj.read(4096)
             if not chunk:
                 events.unregister(key.fileobj)
+                ping_running.discard(key.data)
                 report("process-end",source=key.data,exit=children[key.data].wait())
                 continue
             *lines,buffers[key.data] = (buffers[key.data]+chunk).split(b"\n")
