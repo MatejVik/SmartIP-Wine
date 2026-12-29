@@ -8,7 +8,7 @@ Ve Finderu otevřít **Přejít → Přejít do složky** (⇧⌘G), zadat `~/Ap
 
 **Ověřená verze spouštěče 1.2** na macOS 15.7.9 a Wine 11.0 opravuje prázdné okno `Uninitialized… / root`. Při startu jsme viděli **Found 2 devices**, dva řádky v zóně **Default** a stav **Online** u obou. Pozdější zpráva **Update available** oznamuje dostupnou aktualizaci. V testu se firmware do zařízení nenahrával.
 
-Manager automaticky prohledává síťová rozhraní. Na testovaném Macu byla současně aktivní Wi-Fi a USB Ethernet a obě zařízení byla dostupná na Ethernetu bez ručního přepínání. Pro zobrazení detailu vybrat jméno zařízení vlevo, pravý panel před výběrem čeká na zvolení reproduktoru. Hlasitost, zvukové profily, změny konfigurace ani přenos zvuku tento projekt neověřuje.
+Manager automaticky prohledává síťová rozhraní. V ověřené verzi 1.0.43 [Settings → Audio network](docs/stabilita.md#settings--audio-network-v-1043) obsahuje přihlašovací údaje a port pro monitorování. Síťovou kartu tam ručně vybrat nelze. Na testovaném Macu byla současně aktivní Wi-Fi a USB Ethernet a obě zařízení byla dostupná na Ethernetu bez ručního přepínání. Pro zobrazení detailu vybrat jméno zařízení vlevo, pravý panel před výběrem čeká na zvolení reproduktoru. Hlasitost, zvukové profily, změny konfigurace ani přenos zvuku tento projekt neověřuje.
 
 Při **File → Query/refresh devices** jsme u obou zařízení zopakovali krátký stav Offline. Oba řádky se vrátily do Online ve stejné sekundě. Pokud zařízení po obnově zůstanou Offline, zkontrolovat spojení samostatně podle protokolu.
 

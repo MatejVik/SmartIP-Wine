@@ -21,6 +21,16 @@ Příručka [Smart IP Manager, str. 18–20](https://assets.ctfassets.net/4zjnzn
 
 Přímá vizuální kontrola po několika minutách běhu potvrdila, že v horní části okna zůstalo „Uninitialized…“ a strom obsahoval jen „root“. Stav „Online“ v logu tedy v tomto běhu neznamenal funkční zobrazení. Aktivace okna stav nevyřešila. Snímky zůstávají na Macu.
 
+### Settings → Audio network v 1.0.43
+
+Ověřeno 29. 12. 2026 po opravě zobrazení ve spouštěči 1.2. Uživatel otevřel **Settings → Audio network**. V okně **Network** jsme vizuálně ověřili tři řádky **System user**, **System password**, **Monitoring port** a tlačítko **Continue**. Pole **Network interface** v tomto dialogu vůbec není. Žádný prázdný rozevírací seznam ani nedokončený řádek jsme neviděli. Monitorovací port je nastavení příjmu událostí. Nepoužívá se k volbě adaptéru.
+
+[Genelec k verzi 1.0.39](https://www.genelec.com/-/news/genelec-smart-ip-manager-software-updated-to-version-1.0.39) popisuje automatické procházení všech detekovaných rozhraní bez nutnosti ručního výběru. Výrobce výslovně nepopisuje odstranění pole. [Manuál 6/2026, oddíl 5.2, strana 20](https://assets.ctfassets.net/4zjnzn055a4v/HudzI5IcGBkjZI1jW3EnY/28e3c8e2f9db538280770bbb5f52aee5/Smart_IP_Manager_Operating_Manual_6-2026.pdf#page=20) popisuje i výběr Network interface a v tomto detailu neodpovídá pozorované verzi 1.0.43.
+
+Po otevření dialogu byl aktivní USB Ethernet i Wi-Fi. Nativní Bonjour znovu našel stejné dva reproduktory na en20. Příkaz route -n get vrátil pro obě adresy správy také en20. Manager měl živé spojení s Bonjour a poslední stav obou zařízení byl Online. Konfigurace AppConfig.txt byla po bajtech shodná s kopií pořízenou před opravou vykreslování. Screenshot a konfigurační soubor zůstávají mimo Git.
+
+**Vyhodnocení.** Pozorované rozložení odpovídá automatickému vyhledávání a neukazuje na závadu Wine. Ruční přepínač v tomto dialogu pro nalezení reproduktorů potřeba není. Neproběhlo srovnání stejné verze pod nativními Windows. Nebylo třeba měnit aplikaci, nastavení přihlášení, port, směrování ani reproduktory.
+
 ### Opakovatelná diagnostika
 
 1. Na Macu zjistit dvě aktuální adresy správy ze služeb `dns-sd -B _smart_ip._tcp local.`, `dns-sd -L` a `dns-sd -G v4`. Ověřit shodné síťové rozhraní. Nepoužívat adresu Dante.
