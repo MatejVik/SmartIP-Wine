@@ -4,9 +4,20 @@ This project documents how to run Genelec Smart IP Manager 1.0.43 on an Intel Ma
 
 ## English launcher for Intel Macs
 
-[Download launcher 1.2.1 for macOS (DMG)](https://github.com/MatejVik/SmartIP-Wine/releases/download/v1.2.1/SmartIP-Launcher-1.2.1-macOS-x86_64.dmg) · [Release notes and SHA-256](https://github.com/MatejVik/SmartIP-Wine/releases/tag/v1.2.1)
+[Download launcher 1.2.2 for macOS (DMG)](https://github.com/MatejVik/SmartIP-Wine/releases/download/v1.2.2/SmartIP-Launcher-1.2.2-macOS-x86_64.dmg) · [Release notes and SHA-256](https://github.com/MatejVik/SmartIP-Wine/releases/tag/v1.2.2)
 
-The disk image contains the English menu bar launcher and installation instructions. It requires the [local Wine environment, Smart IP Manager and display fix](docs/installation.md). The launcher targets Intel Macs running macOS 12 or later and was tested on macOS 15.7.9. It has an ad hoc signature and is not notarized. See [Installing the English launcher](docs/installation.md#installing-the-english-launcher) for upgrade and rollback instructions.
+The disk image contains the English menu bar launcher, installation instructions and the project license. It requires the [local Wine environment, Smart IP Manager and display fix](docs/installation.md). The launcher targets Intel Macs running macOS 12 or later and was tested on macOS 15.7.9. It has an ad hoc signature and is not notarized. See [Installing the English launcher](docs/installation.md#installing-the-english-launcher) for upgrade and rollback instructions.
+
+## License
+
+**Free for professional use · Source available · No resale**
+
+The [SmartIP-Wine Community License 1.0](LICENSE.md) covers the original launcher, display library, scripts, artwork and documentation. You may use the tools on paid jobs, including concerts, recording sessions and AV installations. You can charge a client for calibrating speakers with SmartIP-Wine.
+
+- You may share original or modified copies free of charge. Include the license, preserve attribution, identify your changes, label unofficial builds and distribute your changes under the same terms.
+- You need separate written permission to sell or rent the software, charge for access, include it in a paid bundle, or charge specifically for installing, configuring, maintaining, supporting or customizing SmartIP-Wine.
+
+Read the full terms in **Smart IP → License…** on the macOS menu bar or in `LICENSE.txt` on the disk image. Genelec Smart IP Manager, firmware, Wine and other third-party materials remain under their own terms. SmartIP-Wine is an independent project by [MatejVik](https://github.com/MatejVik).
 
 ## Starting the app on this Mac
 

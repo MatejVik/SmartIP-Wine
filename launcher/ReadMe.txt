@@ -14,7 +14,19 @@ For a new installation, follow the instructions in the repository first.
 Once you have run display/stage.sh, use this app in place of building the
 launcher from source.
 
-https://github.com/MatejVik/SmartIP-Wine/blob/v1.2.1/docs/installation.md
+https://github.com/MatejVik/SmartIP-Wine/blob/v1.2.2/docs/installation.md
+
+SmartIP-Wine Community License 1.0
+----------------------------------
+You can use this tool on paid audio jobs and share it free of charge under
+the license terms. Resale, paid bundles and charging for SmartIP-Wine
+installation, support or customization require separate written permission.
+Keep the license and attribution with each copy. Identify modified builds
+and share your changes under the same terms when you distribute them.
+
+Read LICENSE.txt on this disk image or choose Smart IP > License… from the
+macOS menu bar while the launcher is running. Genelec software, firmware,
+Wine and other third-party materials have their own terms.
 
 Installing or replacing the launcher
 ------------------------------------

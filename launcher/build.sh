@@ -27,7 +27,8 @@ bundle="$tmp/Smart IP Manager.app"
 mkdir -p "$bundle/Contents/"{MacOS,Resources}
 /usr/bin/plutil -lint Info.plist
 cp Info.plist "$bundle/Contents/"
-/usr/bin/swiftc -O -target x86_64-apple-macosx12.0 main.swift -o "$bundle/Contents/MacOS/SmartIPLauncher"
+cp ../LICENSE.md "$bundle/Contents/Resources/LICENSE.txt"
+/usr/bin/swiftc -O -target x86_64-apple-macosx12.0 main.swift LicenseWindow.swift -o "$bundle/Contents/MacOS/SmartIPLauncher"
 icon="$bundle/Contents/Resources/SmartIP.icns"
 if [[ $release == true ]]; then
     source_icon="$tmp/project.png"
@@ -48,6 +49,7 @@ else
 fi
 codesign --sign - "$bundle"
 codesign --verify --strict "$bundle"
+cmp ../LICENSE.md "$bundle/Contents/Resources/LICENSE.txt"
 mkdir -p "$(dirname "$target")"
 mv -n "$bundle" "$target"
 test ! -e "$bundle"

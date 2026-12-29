@@ -86,21 +86,23 @@ fi
 
 ## Installing the English launcher
 
-Version 1.2.1 (build 4) adds English menus, dialogs and a local network permission description to the launcher. If you already have the working Wine installation and display fix, skip steps 1–6 above. For a new installation, complete the setup through `./display/stage.sh` in step 6 before using the disk image. You can skip the icon extraction in step 5 and the local launcher build when using the DMG.
+Version 1.2.2 (build 5) includes an offline copy of the [SmartIP-Wine Community License 1.0](../LICENSE.md). If you already have the working Wine installation and display fix, skip steps 1–6 above. For a new installation, complete the setup through `./display/stage.sh` in step 6 before using the disk image. You can skip the icon extraction in step 5 and the local launcher build when using the DMG.
 
-1. Download the [DMG and its SHA-256 file](https://github.com/MatejVik/SmartIP-Wine/releases/tag/v1.2.1) to the same folder. Check that the digest in the checksum file matches the release notes. In that folder, run `shasum -a 256 -c SmartIP-Launcher-1.2.1-macOS-x86_64.dmg.sha256` and check for `OK`.
+1. Download the [DMG and its SHA-256 file](https://github.com/MatejVik/SmartIP-Wine/releases/tag/v1.2.2) to the same folder. Check that the digest in the checksum file matches the release notes. In that folder, run `shasum -a 256 -c SmartIP-Launcher-1.2.2-macOS-x86_64.dmg.sha256` and check for `OK`.
 2. Save your work, choose **File → Exit** in Manager and wait for the **Smart IP** menu to disappear. In Finder, open `~/Applications` and move any existing `Smart IP Manager.app` to a backup location outside that folder.
 3. Open the image, copy **Smart IP Manager.app** into `~/Applications`, eject the image and open the installed copy. Check the speaker list and the **Smart IP** menu. To roll back, quit Manager and replace the launcher with the backup. Leave the prefix and projects in place.
 
 The image uses the project's speaker icon. A local build uses the icon from the installation. Both variants have an ad hoc signature. Apple has not notarized the app, so macOS may block a downloaded copy. You can build the launcher locally from the tagged source using `./launcher/build.sh`.
 
-To package the release from source on macOS, run `./launcher/package.sh "$HOME/Downloads/SmartIP-Launcher-1.2.1"` from the repository root with Apple's developer tools installed. The output directory must be new. The script builds a fresh launcher without reading the Wine installation, creates a compressed read-only DMG, verifies the image and writes its SHA-256 file. Only the DMG and its checksum are release assets. The build directory stays local.
+To package the release from source on macOS, run `./launcher/package.sh "$HOME/Downloads/SmartIP-Launcher-1.2.2"` from the repository root with Apple's developer tools installed. The output directory must be new. The script builds a fresh launcher without reading the Wine installation, checks that the app and image contain identical copies of the license, creates a compressed read-only DMG, verifies the image and writes its SHA-256 file. Only the DMG and its checksum are release assets. The build directory stays local.
 
 ## Using the launcher
 
 `launcher/main.swift` starts Wine as a child process. The **Smart IP** menu in the macOS menu bar remains available even if the Windows application window stops responding. The launcher exits when its child process ends. It does not install a login item.
 
 **Open Projects Folder** opens the Documents folder in the prefix. The default location for working data is `Prefix/drive_c/users/<username>/Documents/Genelec`. Before moving projects, verify their actual location and back them up.
+
+**License…** opens the full project terms in a read-only window. Closing the window leaves Manager running. You can also read `LICENSE.txt` on the disk image or in the app bundle under `Contents/Resources` without launching Manager.
 
 **Quit Smart IP Manager…** runs `taskkill /IM SmartIP.exe` without `/F` in this specific prefix. If the process is still running after eight seconds, a confirmation dialog appears with **Keep Running** selected by default. Only if you explicitly choose **Force Quit** does the launcher send `SIGTERM` to its own child process. It never stops all Wine instances. Forcing the app to quit may discard unsaved changes.
 

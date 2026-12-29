@@ -1,6 +1,7 @@
 # Allow only source files, instructions, and anonymized reports.
 *
 !.gitignore
+!LICENSE.md
 !README.md
 !docs/
 !docs/*.md

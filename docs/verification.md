@@ -55,3 +55,11 @@ On 29 December 2026 we verified that Manager was closed and saved the Czech laun
 At 15:10:19, both devices entered the initial Offline and Initializing states. Manager logged both as Online at 15:10:20 and reported current firmware for each at 15:10:28. A visual check at 15:10:53 showed **Found 2 devices** and two separate **Online** rows in the **Default** zone. At 15:13:18 the same session still had a live Bonjour connection, no failed connection requests and no transitions from Online to Offline. We did not test audio during this check.
 
 We verified the compressed DMG, mounted it read-only and checked the app signature and file list. It contained only the app and `Read Me.txt`. The project icon replaces the locally extracted icon in the release build. After removing the ad hoc signatures from disposable copies, the two launcher executables matched byte for byte. We ran the locally built launcher and did not open a second Manager instance from the disk image.
+
+## Community license in launcher 1.2.2
+
+On 29 December 2026 we built launcher 1.2.2 (build 5) for Intel Macs. We verified the ad hoc signatures and mounted the DMG read-only. The [project license](../LICENSE.md), the disk image's `LICENSE.txt` and the signed resource at `Contents/Resources/LICENSE.txt` in both apps matched byte for byte. The executable files also matched after removing signatures from test copies.
+
+An isolated AppKit test exercised the **License…** menu action without launching Wine. It checked the displayed text against the full file, verified that the text was selectable and read-only, scrolled to the last paragraph, resized the window and reopened it after closing. The license window reads the bundled text without network access.
+
+We saved launcher 1.2.1 as `~/Library/Application Support/SmartIP-Wine/Launcher-1.2.1.backup` and installed 1.2.2 without restarting the active launcher or Manager. We verified the installed bundle and the backup. The running session retained its original menu. The new menu takes effect on the next launch. We did not repeat the network, firmware or audio tests for this release.

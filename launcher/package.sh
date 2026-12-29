@@ -20,6 +20,8 @@ app="$stage/image/Smart IP Manager.app"
 codesign --verify --strict "$app"
 test "$(lipo -archs "$app/Contents/MacOS/SmartIPLauncher")" = x86_64
 cp ReadMe.txt "$stage/image/Read Me.txt"
+cp ../LICENSE.md "$stage/image/LICENSE.txt"
+cmp "$app/Contents/Resources/LICENSE.txt" "$stage/image/LICENSE.txt"
 # Mounted images may belong to a different user. Grant read and traversal access.
 chmod -R a+rX "$stage/image"
 hdiutil create -quiet -fs HFS+ -format UDZO -volname "Smart IP Launcher $version" \

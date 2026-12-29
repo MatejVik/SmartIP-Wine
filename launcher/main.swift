@@ -12,6 +12,7 @@ final class Manager: NSObject, NSApplicationDelegate {
     private lazy var folder = prefix.appendingPathComponent("drive_c/SmartIP-Display")
     private let child = Process()
     private var item: NSStatusItem?
+    private lazy var licenseWindow = makeLicenseWindow()
     private var waiting = false
     private var forced = false
     private var readyToExit = false
@@ -88,6 +89,7 @@ final class Manager: NSObject, NSApplicationDelegate {
         let info = menu.addItem(withTitle: "Genelec Smart IP Manager", action: nil, keyEquivalent: "")
         info.isEnabled = false
         menu.addItem(withTitle: "Open Projects Folder", action: #selector(projects), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "License…", action: #selector(showLicense), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Smart IP Manager…", action: #selector(requestExit), keyEquivalent: "q").target = self
         status.menu = menu
@@ -97,6 +99,19 @@ final class Manager: NSObject, NSApplicationDelegate {
     @objc private func projects() {
         let directory = prefix.appendingPathComponent("drive_c/users/" + NSUserName() + "/Documents")
         NSWorkspace.shared.open(directory)
+    }
+
+    @objc private func showLicense() {
+        NSApp.activate(ignoringOtherApps: true)
+        guard let window = licenseWindow else {
+            let alert = NSAlert()
+            alert.messageText = "Unable to read the launcher license"
+            alert.informativeText = "Open LICENSE.txt on the Smart IP Launcher disk image for the full terms."
+            alert.runModal()
+            return
+        }
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        window.makeKeyAndOrderFront(nil)
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
