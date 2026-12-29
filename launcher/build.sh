@@ -24,11 +24,16 @@ if [[ $release == false ]]; then
 fi
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/smartip-launcher.XXXXXXXX")"
 bundle="$tmp/Smart IP Manager.app"
-mkdir -p "$bundle/Contents/"{MacOS,Resources}
+mkdir -p "$bundle/Contents/"{MacOS,Resources,Frameworks}
+./sparkle.sh "$tmp/vendor"
+ditto "$tmp/vendor/Sparkle.framework" "$bundle/Contents/Frameworks/Sparkle.framework"
+cp "$tmp/vendor/LICENSE" "$bundle/Contents/Resources/Sparkle-LICENSE.txt"
 /usr/bin/plutil -lint Info.plist
 cp Info.plist "$bundle/Contents/"
 cp ../LICENSE.md "$bundle/Contents/Resources/LICENSE.txt"
-/usr/bin/swiftc -O -target x86_64-apple-macosx12.0 main.swift LicenseWindow.swift -o "$bundle/Contents/MacOS/SmartIPLauncher"
+/usr/bin/swiftc -O -target x86_64-apple-macosx12.0 -F "$tmp/vendor" -framework Sparkle \
+    -Xlinker -rpath -Xlinker '@executable_path/../Frameworks' \
+    main.swift LicenseWindow.swift AboutWindow.swift Updates.swift -o "$bundle/Contents/MacOS/SmartIPLauncher"
 icon="$bundle/Contents/Resources/SmartIP.icns"
 if [[ $release == true ]]; then
     source_icon="$tmp/project.png"
@@ -48,7 +53,7 @@ else
     exit 1
 fi
 codesign --sign - "$bundle"
-codesign --verify --strict "$bundle"
+codesign --verify --deep --strict "$bundle"
 cmp ../LICENSE.md "$bundle/Contents/Resources/LICENSE.txt"
 mkdir -p "$(dirname "$target")"
 mv -n "$bundle" "$target"

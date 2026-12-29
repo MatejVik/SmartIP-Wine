@@ -12,7 +12,9 @@ final class Manager: NSObject, NSApplicationDelegate {
     private lazy var folder = prefix.appendingPathComponent("drive_c/SmartIP-Display")
     private let child = Process()
     private var item: NSStatusItem?
+    private lazy var aboutWindow = makeAboutWindow(base: base)
     private lazy var licenseWindow = makeLicenseWindow()
+    private lazy var updates = LauncherUpdates { [weak self] in self?.child.isRunning == true }
     private var waiting = false
     private var forced = false
     private var readyToExit = false
@@ -74,6 +76,7 @@ final class Manager: NSObject, NSApplicationDelegate {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.readyToExit = true
+                if self.updates.finishPendingInstallation() { return }
                 if task.terminationStatus != 0 && !self.forced {
                     self.showError("Wine exited with code \(task.terminationStatus). For details, see " + log.path)
                 } else {
@@ -86,14 +89,21 @@ final class Manager: NSObject, NSApplicationDelegate {
         status.button?.title = "Smart IP"
         status.button?.toolTip = "Genelec Smart IP Manager • Wine"
         let menu = NSMenu()
-        let info = menu.addItem(withTitle: "Genelec Smart IP Manager", action: nil, keyEquivalent: "")
-        info.isEnabled = false
+        menu.addItem(withTitle: "About Smart IP Launcher", action: #selector(showAbout), keyEquivalent: "").target = self
+        updates.addMenuItems(to: menu, status: status)
+        menu.addItem(.separator())
         menu.addItem(withTitle: "Open Projects Folder", action: #selector(projects), keyEquivalent: "").target = self
         menu.addItem(withTitle: "License…", action: #selector(showLicense), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Smart IP Manager…", action: #selector(requestExit), keyEquivalent: "q").target = self
         status.menu = menu
         item = status
+    }
+
+    @objc private func showAbout() {
+        NSApp.activate(ignoringOtherApps: true)
+        if aboutWindow.isMiniaturized { aboutWindow.deminiaturize(nil) }
+        aboutWindow.makeKeyAndOrderFront(nil)
     }
 
     @objc private func projects() {
@@ -116,6 +126,7 @@ final class Manager: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if readyToExit || !child.isRunning { return .terminateNow }
+        if updates.relaunching { return .terminateCancel }
         requestExit()
         return .terminateCancel
     }

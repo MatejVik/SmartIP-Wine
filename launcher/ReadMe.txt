@@ -14,7 +14,20 @@ For a new installation, follow the instructions in the repository first.
 Once you have run display/stage.sh, use this app in place of building the
 launcher from source.
 
-https://github.com/MatejVik/SmartIP-Wine/blob/v1.2.2/docs/installation.md
+https://github.com/MatejVik/SmartIP-Wine/blob/v1.3.0/docs/installation.md
+
+About and launcher updates
+--------------------------
+Open Smart IP > About Smart IP Launcher to see the installed components.
+Version 1.3.0 is the first version with Sparkle. Install it manually once.
+After that, choose Check for Updates… or leave Check Daily for Updates on.
+Daily checks contact GitHub while the launcher is running. An available
+update adds a dot to the Smart IP menu. Click Update Available… to review it.
+
+Installation requires your approval. Save your work and use File > Exit in
+Manager when ready to complete the update. The launcher can then restart.
+This only updates the launcher. Wine, Manager, the DXGI fix and speaker
+firmware are managed separately. See Sparkle-LICENSE.txt for Sparkle's terms.
 
 SmartIP-Wine Community License 1.0
 ----------------------------------

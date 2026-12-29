@@ -63,3 +63,20 @@ On 29 December 2026 we built launcher 1.2.2 (build 5) for Intel Macs. We verifie
 An isolated AppKit test exercised the **License…** menu action without launching Wine. It checked the displayed text against the full file, verified that the text was selectable and read-only, scrolled to the last paragraph, resized the window and reopened it after closing. The license window reads the bundled text without network access.
 
 We saved launcher 1.2.1 as `~/Library/Application Support/SmartIP-Wine/Launcher-1.2.1.backup` and installed 1.2.2 without restarting the active launcher or Manager. We verified the installed bundle and the backup. The running session retained its original menu. The new menu takes effect on the next launch. We did not repeat the network, firmware or audio tests for this release.
+
+## Launcher 1.3.0 and Sparkle
+
+We tested build 6 on an Intel Mac running macOS 15.7.9 on 29 December 2026.
+
+| Check | Result | Observation |
+| --- | --- | --- |
+| About | PASSED | AppKit rendered the light and dark views with build 6, Manager 1.0.43, Wine Stable 11.0_1, the 1.2 display fix and macOS 15.7.9. Missing and unfamiliar binaries produced distinct fallback labels. |
+| Update preferences | PASSED | Sparkle reported a daily interval of 86,400 seconds. Toggling scheduled checks off and on worked. Silent installation was disabled. We triggered the background check directly instead of waiting a day. |
+| Isolated upgrade | PASSED | A disposable app used the launcher's update controller and Sparkle 2.11.1, a separate bundle identifier, a temporary key and a loopback feed. A quiet menu reminder appeared. The test accepted the update, downloaded and extracted the DMG, and confirmed the restart. Sparkle waited for simulated Manager exit, replaced test build 6 with test build 7 and relaunched it. The new bundle passed signature verification. |
+| Signed production feed | PASSED | A separate Sparkle probe loaded the signed release XML over loopback, verified the signature and identified 1.3.0 as current. It rejected a modified copy. An independent offline check also rejected a modified DMG and a modified feed. |
+| Distribution | PASSED | The mounted read-only DMG passed verification. Both app signatures and licenses were checked. The embedded framework matched the pinned upstream distribution. The local and packaged executables matched after removing signatures from test copies. |
+| Installed launcher | PASSED | The previous Manager session shut down normally. We backed up launcher 1.2.2, opened the installed 1.3.0, confirmed Sparkle was loaded, and verified the Manager child process, multicast membership and connection to Bonjour. |
+| Speaker connectivity | UNVERIFIED | Both entries were already Offline in the previous session. The previously used USB Ethernet interface was absent, native Bonjour found no Smart IP advertisements during a five-second check, and the fresh Manager window showed zero devices. |
+| Audio and firmware | NOT TESTED | The update tests issued no audio configuration or firmware commands. |
+
+The isolated upgrade used a test payload. The older released launchers have no updater. Install 1.3.0 manually to start receiving signed [launcher updates](updates.md).

@@ -86,15 +86,17 @@ fi
 
 ## Installing the English launcher
 
-Version 1.2.2 (build 5) includes an offline copy of the [SmartIP-Wine Community License 1.0](../LICENSE.md). If you already have the working Wine installation and display fix, skip steps 1–6 above. For a new installation, complete the setup through `./display/stage.sh` in step 6 before using the disk image. You can skip the icon extraction in step 5 and the local launcher build when using the DMG.
+Version 1.3.0 (build 6) adds About and [signed updates](updates.md) and includes an offline copy of the [SmartIP-Wine Community License 1.0](../LICENSE.md). If you already have the working Wine installation and display fix, skip steps 1–6 above. For a new installation, complete the setup through `./display/stage.sh` in step 6 before using the disk image. You can skip the icon extraction in step 5 and the local launcher build when using the DMG.
 
-1. Download the [DMG and its SHA-256 file](https://github.com/MatejVik/SmartIP-Wine/releases/tag/v1.2.2) to the same folder. Check that the digest in the checksum file matches the release notes. In that folder, run `shasum -a 256 -c SmartIP-Launcher-1.2.2-macOS-x86_64.dmg.sha256` and check for `OK`.
+1. Download the [DMG and its SHA-256 file](https://github.com/MatejVik/SmartIP-Wine/releases/tag/v1.3.0) to the same folder. Check that the digest in the checksum file matches the release notes. In that folder, run `shasum -a 256 -c SmartIP-Launcher-1.3.0-macOS-x86_64.dmg.sha256` and check for `OK`.
 2. Save your work, choose **File → Exit** in Manager and wait for the **Smart IP** menu to disappear. In Finder, open `~/Applications` and move any existing `Smart IP Manager.app` to a backup location outside that folder.
 3. Open the image, copy **Smart IP Manager.app** into `~/Applications`, eject the image and open the installed copy. Check the speaker list and the **Smart IP** menu. To roll back, quit Manager and replace the launcher with the backup. Leave the prefix and projects in place.
 
 The image uses the project's speaker icon. A local build uses the icon from the installation. Both variants have an ad hoc signature. Apple has not notarized the app, so macOS may block a downloaded copy. You can build the launcher locally from the tagged source using `./launcher/build.sh`.
 
-To package the release from source on macOS, run `./launcher/package.sh "$HOME/Downloads/SmartIP-Launcher-1.2.2"` from the repository root with Apple's developer tools installed. The output directory must be new. The script builds a fresh launcher without reading the Wine installation, checks that the app and image contain identical copies of the license, creates a compressed read-only DMG, verifies the image and writes its SHA-256 file. Only the DMG and its checksum are release assets. The build directory stays local.
+To package the release from source on macOS, run `./launcher/package.sh "$HOME/Downloads/SmartIP-Launcher-1.3.0"` from the repository root with Apple's developer tools installed. The output directory must be new. The script builds a fresh launcher without reading the Wine installation, checks that the app and image contain identical copies of the license, creates a compressed read-only DMG, verifies the image and writes its SHA-256 file. The separate [release signing step](updates.md#publishing-a-release) generates the signed `appcast.xml` that accompanies the DMG and checksum. The build directory stays local.
+
+Both builds download Sparkle 2.11.1 from its official GitHub release and check the pinned SHA-256 digest before extraction. For an offline build, set `SPARKLE_ARCHIVE` to the absolute path of the original `Sparkle-2.11.1.tar.xz` archive. The same check applies.
 
 ## Using the launcher
 

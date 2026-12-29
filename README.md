@@ -4,9 +4,21 @@ This project documents how to run Genelec Smart IP Manager 1.0.43 on an Intel Ma
 
 ## English launcher for Intel Macs
 
-[Download launcher 1.2.2 for macOS (DMG)](https://github.com/MatejVik/SmartIP-Wine/releases/download/v1.2.2/SmartIP-Launcher-1.2.2-macOS-x86_64.dmg) · [Release notes and SHA-256](https://github.com/MatejVik/SmartIP-Wine/releases/tag/v1.2.2)
+[Download launcher 1.3.0 for macOS (DMG)](https://github.com/MatejVik/SmartIP-Wine/releases/download/v1.3.0/SmartIP-Launcher-1.3.0-macOS-x86_64.dmg) · [Release notes and SHA-256](https://github.com/MatejVik/SmartIP-Wine/releases/tag/v1.3.0)
 
 The disk image contains the English menu bar launcher, installation instructions and the project license. It requires the [local Wine environment, Smart IP Manager and display fix](docs/installation.md). The launcher targets Intel Macs running macOS 12 or later and was tested on macOS 15.7.9. It has an ad hoc signature and is not notarized. See [Installing the English launcher](docs/installation.md#installing-the-english-launcher) for upgrade and rollback instructions.
+
+**Upgrading from 1.2.2 or earlier?** Install 1.3.0 from the DMG once. Earlier launchers have no built-in updater. Keep your existing Wine environment and projects in place.
+
+## About and updates
+
+In the macOS menu bar, open **Smart IP → About Smart IP Launcher** to see the launcher version and build, Smart IP Manager, Wine Stable, the DXGI display fix and macOS.
+
+- **Check for Updates…** checks for a newer launcher immediately.
+- **Check Daily for Updates** is on by default. You can turn it off. A dot next to **Smart IP** and the **Update Available…** menu item indicate a new version without interrupting work.
+- Review the release and approve installation when convenient. Save your work and choose **File → Exit** in Manager when prompted. The launcher can then finish installing and restart.
+
+Updates use [Sparkle](https://sparkle-project.org/) and a signed feed on GitHub. Only the launcher bundle is replaced. Wine, Genelec software, the display library and speaker firmware have independent update procedures. See [Update checks, privacy and release verification](docs/updates.md).
 
 ## License
 
@@ -17,11 +29,11 @@ The [SmartIP-Wine Community License 1.0](LICENSE.md) covers the original launche
 - You may share original or modified copies free of charge. Include the license, preserve attribution, identify your changes, label unofficial builds and distribute your changes under the same terms.
 - You need separate written permission to sell or rent the software, charge for access, include it in a paid bundle, or charge specifically for installing, configuring, maintaining, supporting or customizing SmartIP-Wine.
 
-Read the full terms in **Smart IP → License…** on the macOS menu bar or in `LICENSE.txt` on the disk image. Genelec Smart IP Manager, firmware, Wine and other third-party materials remain under their own terms. SmartIP-Wine is an independent project by [MatejVik](https://github.com/MatejVik).
+Read the full terms in **Smart IP → License…** on the macOS menu bar or in `LICENSE.txt` on the disk image. Genelec Smart IP Manager, firmware, Wine and other third-party materials remain under their own terms. The disk image and launcher include the upstream Sparkle license in `Sparkle-LICENSE.txt`. SmartIP-Wine is an independent project by [MatejVik](https://github.com/MatejVik).
 
 ## Starting the app on this Mac
 
-In Finder, choose **Go → Go to Folder** (⇧⌘G), enter `~/Applications`, and open **Smart IP Manager.app**. You can start the app without Terminal. While it runs, the **Smart IP** menu in the macOS menu bar lets you open the projects folder or quit the app.
+In Finder, choose **Go → Go to Folder** (⇧⌘G), enter `~/Applications`, and open **Smart IP Manager.app**. You can start the app without Terminal. While it runs, the **Smart IP** menu in the macOS menu bar provides access to About, update checks, projects, license terms and quit controls.
 
 **Launcher 1.2** fixes the blank window that showed only `Uninitialized… / root`. We tested it on macOS 15.7.9 with Wine 11.0. At startup, Manager displayed **Found 2 devices** and listed both speakers as **Online** in the **Default** zone.
 

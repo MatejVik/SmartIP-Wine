@@ -17,10 +17,11 @@ export TMPDIR="$stage/"
 mkdir "$stage/image"
 app="$stage/image/Smart IP Manager.app"
 ./build.sh --release "$app"
-codesign --verify --strict "$app"
+codesign --verify --deep --strict "$app"
 test "$(lipo -archs "$app/Contents/MacOS/SmartIPLauncher")" = x86_64
 cp ReadMe.txt "$stage/image/Read Me.txt"
 cp ../LICENSE.md "$stage/image/LICENSE.txt"
+cp "$app/Contents/Resources/Sparkle-LICENSE.txt" "$stage/image/"
 cmp "$app/Contents/Resources/LICENSE.txt" "$stage/image/LICENSE.txt"
 # Mounted images may belong to a different user. Grant read and traversal access.
 chmod -R a+rX "$stage/image"
