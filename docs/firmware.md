@@ -73,6 +73,12 @@ Genelec pro Smart IP Manager [uvádí Windows 10 a 11](https://support.genelec.c
 
 [Postup Genelecu pro řadu 4400](https://support.genelec.com/hc/en-us/articles/9465351235346-How-do-I-update-the-firmware-on-the-4400-series-using-Smart-IP-Manager) popisuje automatický restart po přenosu a krátkou nedostupnost zařízení. Oranžová ikona po návratu znamená, že nová verze čeká na potvrzení. Bez potvrzení se při dalším restartu vrátí předchozí firmware. Tato pojistka se týká již spuštěné nové verze. Výrobce zde nezaručuje obnovu při přerušení zápisu nebo ztrátě napájení.
 
+## Lze ve Wine nahrát firmware a odložit restart?
+
+**Přenos jsme 29. 12. 2026 nespustili, protože podmínkou bylo zachovat oba reproduktory v provozu bez restartu.** Podle [manuálu Genelec, oddíl 5.5.3.4, kroky 2 až 4](https://assets.ctfassets.net/4zjnzn055a4v/HudzI5IcGBkjZI1jW3EnY/28e3c8e2f9db538280770bbb5f52aee5/Smart_IP_Manager_Operating_Manual_6-2026.pdf#page=35) po dokončení přenosu následuje automatický restart reproduktoru. Pro Smart IP Manager 1.0.43 jsme nedohledali volbu pro odložení tohoto restartu.
+
+Tlačítko **Confirm** se používá až po návratu zařízení do sítě. Jeho vynecháním se první restart neodloží. Při kontrole ve 13:00 Manager evidoval dva reproduktory Online a dvě nabídky 1.5.2. Log aktuální relace neobsahoval zahájení přenosu. Soubor připravený na Macu zůstal mimo reproduktory.
+
 ## Doporučení pro případný pozdější zásah
 
 1. Naplánovat odstávku zvuku. V aktuálním Manageru na nativních Windows zaznamenat původní verze a nastavení obou kusů, včetně profilu, úrovně, vstupů a směrování zvuku. Zkontrolovat, že nabídka verze je stále stejná.
