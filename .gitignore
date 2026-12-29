@@ -11,3 +11,7 @@
 !launcher/*.swift
 !launcher/*.plist
 !launcher/*.sh
+!display/
+!display/*.cpp
+!display/*.sh
+!display/*.def

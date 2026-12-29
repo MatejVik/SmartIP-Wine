@@ -36,7 +36,8 @@ print("Naposledy zaznamenané stavy:", dict(Counter(states.values())))
 # Na macOS lsof zkracuje název procesu. Kontrolujeme i pracovní adresář této instance.
 lookup = subprocess.run(["/usr/sbin/lsof", "-nP", "-iTCP:5354", "-sTCP:ESTABLISHED",
                          "-Fpcn"], text=True, capture_output=True)
-app_dir = root / "Prefix/drive_c/Program Files (x86)/Genelec/SmartIP"
+app_dirs = (root / "Prefix/drive_c/Program Files (x86)/Genelec/SmartIP",
+            root / "Prefix/drive_c/SmartIP-Display")
 connected = False
 for segment in re.split(r"(?m)^p", lookup.stdout)[1:]:
     pid, *lines = segment.splitlines()
@@ -44,7 +45,7 @@ for segment in re.split(r"(?m)^p", lookup.stdout)[1:]:
         continue
     cwd = subprocess.run(["/usr/sbin/lsof", "-a", "-p", pid, "-d", "cwd", "-Fn"],
                          text=True, capture_output=True)
-    if "n" + str(app_dir) in cwd.stdout.splitlines():
+    if any("n" + str(d) in cwd.stdout.splitlines() for d in app_dirs):
         connected = True
 print("Živé spojení této instance se službou Bonjour:", connected)
 if not connected:

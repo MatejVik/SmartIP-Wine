@@ -12,6 +12,8 @@ if [[ -e "$target" || -L "$target" ]]; then
 fi
 test -x "$root/Runtime/Wine Stable.app/Contents/Resources/wine/bin/wine"
 test -f "$root/Prefix/drive_c/Program Files (x86)/Genelec/SmartIP/SmartIP.exe"
+test -f "$root/Prefix/drive_c/SmartIP-Display/dxgi.dll"
+cmp "$root/Prefix/drive_c/Program Files (x86)/Genelec/SmartIP/SmartIP.exe" "$root/Prefix/drive_c/SmartIP-Display/SmartIP.exe"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/smartip-launcher.XXXXXXXX")"
 bundle="$tmp/Smart IP Manager.app"
 mkdir -p "$bundle/Contents/"{MacOS,Resources}

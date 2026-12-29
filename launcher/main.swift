@@ -8,7 +8,8 @@ final class Manager: NSObject, NSApplicationDelegate {
         .appendingPathComponent("Library/Application Support/SmartIP-Wine")
     private lazy var bin = base.appendingPathComponent("Runtime/Wine Stable.app/Contents/Resources/wine/bin")
     private lazy var prefix = base.appendingPathComponent("Prefix")
-    private lazy var folder = prefix.appendingPathComponent("drive_c/Program Files (x86)/Genelec/SmartIP")
+    private lazy var original = prefix.appendingPathComponent("drive_c/Program Files (x86)/Genelec/SmartIP")
+    private lazy var folder = prefix.appendingPathComponent("drive_c/SmartIP-Display")
     private let child = Process()
     private var item: NSStatusItem?
     private var waiting = false
@@ -28,11 +29,16 @@ final class Manager: NSObject, NSApplicationDelegate {
     private func configure(_ process: Process, _ arguments: [String]) {
         process.executableURL = bin.appendingPathComponent("wine")
         process.arguments = arguments
-        process.currentDirectoryURL = folder
+        let manager = arguments.first == "./SmartIP.exe"
+        process.currentDirectoryURL = manager ? folder : prefix.appendingPathComponent("drive_c")
         var env = ProcessInfo.processInfo.environment
         env["WINEPREFIX"] = prefix.path
         env["WINEARCH"] = "win64"
         env["WINEDLLOVERRIDES"] = "winemenubuilder.exe,mscoree,mshtml=d"
+        // Časování je určeno pouze pro Manager. Nástroje jako taskkill používají výchozí DXGI.
+        if manager {
+            env["WINEDLLOVERRIDES"] = "winemenubuilder.exe,mscoree,mshtml=d;d2d1=d;dxgi=n"
+        }
         env["WINEDEBUG"] = "fixme-all"
         env["MVK_CONFIG_LOG_LEVEL"] = "0"
         env["PATH"] = bin.path + ":/usr/bin:/bin:/usr/sbin:/sbin"
@@ -45,8 +51,15 @@ final class Manager: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         umask(0o077)
         guard files.isExecutableFile(atPath: bin.appendingPathComponent("wine").path),
+              files.isReadableFile(atPath: folder.appendingPathComponent("dxgi.dll").path),
               files.isReadableFile(atPath: folder.appendingPathComponent("SmartIP.exe").path) else {
             showError("Chybí Wine nebo Smart IP Manager ve složce " + base.path)
+            return
+        }
+        // Po případné aktualizaci výrobce nespouštět beze zprávy zastaralou kopii.
+        guard files.contentsEqual(atPath: original.appendingPathComponent("SmartIP.exe").path,
+                                  andPath: folder.appendingPathComponent("SmartIP.exe").path) else {
+            showError("Verze Manageru se změnila. Obnov běhovou kopii podle návodu v repozitáři SmartIP-Wine.")
             return
         }
         let log = base.appendingPathComponent("Logs/launcher.log")

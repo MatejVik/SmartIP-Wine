@@ -82,9 +82,9 @@ if [ -f "$lnk" ]; then
 fi
 ```
 
-6. V kořeni repozitáře sestavit spouštěč příkazem `./launcher/build.sh`. Skript ověří instalaci, sestaví lokální aplikaci a podepíše ji ad hoc. Existující spouštěč nepřepisuje. Volitelně lze jako první argument uvést jinou absolutní cestu k novému souboru .app. Samotný spouštěč obsahuje cestu relativní k domovskému adresáři a vyžaduje funkční runtime a prefix.
+6. Po ukončení Manageru připravit [opravu zobrazení a běhovou kopii](zobrazeni.md) příkazem `./display/stage.sh` s nastaveným CXX. Následně v kořeni repozitáře sestavit spouštěč příkazem `./launcher/build.sh`. Skript ověří instalaci, sestaví lokální aplikaci a podepíše ji ad hoc. Existující spouštěč nepřepisuje. Volitelně lze jako první argument uvést jinou absolutní cestu k novému souboru .app. Samotný spouštěč obsahuje cestu relativní k domovskému adresáři a vyžaduje funkční runtime a prefix.
 
-## Spouštěč 1.1
+## Spouštěč 1.2
 
 `launcher/main.swift` spouští Wine jako vlastní podřízený proces. Nabídka **Smart IP** v liště macOS zůstává dostupná i při problému s oknem Windows. Po ukončení podřízeného procesu spouštěč sám skončí. Neinstaluje žádnou položku po přihlášení.
 
