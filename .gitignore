@@ -1,4 +1,4 @@
-# Povolené jsou pouze zdroje, návody a anonymizované protokoly.
+# Allow only source files, instructions, and anonymized reports.
 *
 !.gitignore
 !README.md

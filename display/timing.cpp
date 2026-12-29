@@ -1,5 +1,5 @@
-// Minimum DXGI pro softwarové vykreslování této verze Smart IP Manageru.
-// Používáme skutečné monitory z Win32. Časovač není fyzický vsync panelu.
+// Minimal DXGI implementation for software rendering in this version of Smart IP Manager.
+// Win32 enumerates the actual monitors. The timer runs independently of the display's vertical sync.
 #include <windows.h>
 #include <dxgi.h>
 #include <new>
@@ -52,7 +52,7 @@ public:
         return S_OK;
     }
     HRESULT STDMETHODCALLTYPE WaitForVBlank() override {
-        // Přibližně 60 Hz. Nepoužívá aktivní čekání ani změnu systémového časovače.
+        // Approximate 60 Hz without busy-waiting or changing the system timer resolution.
         Sleep(16);
         return S_OK;
     }

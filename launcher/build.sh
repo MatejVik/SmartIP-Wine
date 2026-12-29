@@ -1,5 +1,5 @@
 #!/bin/bash
-# Vytvoří jen spouštěč. Program i runtime už musí být nainstalovány.
+# Build only the launcher. Smart IP Manager and the Wine runtime must already be installed.
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")"
@@ -7,7 +7,7 @@ target="${1:-$HOME/Applications/Smart IP Manager.app}"
 root="$HOME/Library/Application Support/SmartIP-Wine"
 source_icon="$root/Prefix/drive_c/SmartIP-icon.png"
 if [[ -e "$target" || -L "$target" ]]; then
-    echo "Cílová aplikace už existuje: $target" >&2
+    echo "The target app already exists at $target" >&2
     exit 1
 fi
 test -x "$root/Runtime/Wine Stable.app/Contents/Resources/wine/bin/wine"
@@ -36,4 +36,4 @@ codesign --verify --strict "$bundle"
 mkdir -p "$(dirname "$target")"
 mv -n "$bundle" "$target"
 test ! -e "$bundle"
-echo "Vytvořeno: $target"
+echo "Created $target"

@@ -1,32 +1,34 @@
-# Smart IP Manager na macOS přes Wine
+# Genelec Smart IP Manager on macOS with Wine
 
-Cílem je používat Genelec Smart IP Manager 1.0.43 na Intel Macu bez restartu do Windows. Projekt dokumentuje lokální provoz a ověření, zda aplikace najde reproduktory v síti a přečte jejich stav. Genelec uvádí jako podporované systémy [Windows 10 a 11](https://support.genelec.com/hc/en-us/articles/360013237019-How-can-I-control-the-system).
+This project documents how to run Genelec Smart IP Manager 1.0.43 on an Intel Mac without rebooting into Windows. It covers the local installation and tests of speaker discovery and status reporting. Genelec lists [Windows 10 and 11](https://support.genelec.com/hc/en-us/articles/360013237019-How-can-I-control-the-system) as supported operating systems.
 
-## Spuštění na tomto Macu
+## Starting the app on this Mac
 
-Ve Finderu otevřít **Přejít → Přejít do složky** (⇧⌘G), zadat `~/Applications` a otevřít **Smart IP Manager.app**. Aplikace se spouští bez Terminálu. V horní liště macOS je během jejího běhu nabídka **Smart IP** s přístupem k souborům a možností ukončení.
+In Finder, choose **Go → Go to Folder** (⇧⌘G), enter `~/Applications`, and open **Smart IP Manager.app**. You can start the app without Terminal. While it runs, the **Smart IP** menu in the macOS menu bar lets you open the projects folder or quit the app.
 
-**Ověřená verze spouštěče 1.2** na macOS 15.7.9 a Wine 11.0 opravuje prázdné okno `Uninitialized… / root`. Při startu jsme viděli **Found 2 devices**, dva řádky v zóně **Default** a stav **Online** u obou.
+**Launcher 1.2** fixes the blank window that showed only `Uninitialized… / root`. We tested it on macOS 15.7.9 with Wine 11.0. At startup, Manager displayed **Found 2 devices** and listed both speakers as **Online** in the **Default** zone.
 
-**29. 12. 2026 jsme přes Wine postupně aktualizovali dva Genelecy 4430 z 1.3.6 a 1.4.5 na 1.5.2.** Každý se automaticky restartoval a po návratu jsme aktualizaci potvrdili. Verzi ověřilo API obou zařízení a nová relace Manageru ukázala oba Online s aktuálním firmwarem. [Protokol aktualizací](docs/firmware.md) vysvětluje také dočasný stav Error u prvního kusu. Výsledek platí pro tuto dvojici a sestavu.
+**On 29 December 2026, we updated two Genelec 4430 speakers to firmware 1.5.2 through Wine, one at a time.** One was running 1.3.6 and the other 1.4.5. Each speaker rebooted automatically, and we confirmed the update after it came back online. We verified the version through each speaker’s API. A fresh Manager session showed both speakers online and reported that their firmware was up to date. The [firmware update log](docs/firmware.md) also covers the temporary **Error** status on the first speaker. These results apply to the two speakers and the setup we tested.
 
-Manager automaticky prohledává síťová rozhraní. V ověřené verzi 1.0.43 [Settings → Audio network](docs/stabilita.md#settings--audio-network-v-1043) obsahuje přihlašovací údaje a port pro monitorování. Síťovou kartu tam ručně vybrat nelze. Na testovaném Macu byla současně aktivní Wi-Fi a USB Ethernet a obě zařízení byla dostupná na Ethernetu bez ručního přepínání. Pro zobrazení detailu vybrat jméno zařízení vlevo, pravý panel před výběrem čeká na zvolení reproduktoru. Hlasitost, zvukové profily, změny konfigurace ani přenos zvuku tento projekt neověřuje.
+Manager scans network interfaces automatically. In the version we tested (1.0.43), [Settings → Audio network](docs/stability.md#settings--audio-network-in-1043) contains the credentials and monitoring port. There is no manual network adapter selection in this dialog. Both Wi-Fi and USB Ethernet were active on the test Mac. Manager reached both speakers over Ethernet without manual switching.
 
-Při **File → Query/refresh devices** jsme u obou zařízení zopakovali krátký stav Offline. Oba řádky se vrátily do Online ve stejné sekundě. Pokud zařízení po obnově zůstanou Offline, zkontrolovat spojení samostatně podle protokolu.
+The right pane waits for you to select a speaker. Click a speaker’s name in the list on the left to see its details. We did not test volume control, audio profiles, configuration changes, or audio streaming.
 
-- [Oprava zobrazení, sestavení a návrat](docs/zobrazeni.md)
-- [Výsledky měření stability a příčina krátkého Offline](docs/stabilita.md)
-- [Firmware 44x0 1.5.2, změny a rizika aktualizace přes Wine](docs/firmware.md)
+We reproduced a brief **Offline** status on both speakers by choosing **File → Query/refresh devices**. Both entries returned to **Online** within the same second. If a speaker stays offline after a refresh, follow the procedure in the stability report to check network connectivity independently.
 
-## Ukončení
+- [Display fix, build instructions, and rollback](docs/display.md)
+- [Connection stability measurements and the brief Offline status](docs/stability.md)
+- [44x0 firmware 1.5.2, release notes, and risks of updating through Wine](docs/firmware.md)
 
-Přednostně použít **File → Exit** v okně Manageru. Pokud okno nereaguje, v horní liště macOS použít **Smart IP → Ukončit Smart IP Manager…**. Po osmi sekundách může spouštěč nabídnout vynucení. Nejprve zkontrolovat případný dialog a neuložené změny. Volba **Nechat běžet** zachová relaci. Vynucení ukončí jen proces spuštěný tímto spouštěčem a může zahodit neuloženou práci.
+## Quitting the app
 
-## Rozsah
+Use **File → Exit** in Manager first. If the window stops responding, choose **Smart IP → Quit Smart IP Manager…** in the macOS menu bar. After eight seconds, the launcher may offer to force quit. Check for open dialogs and unsaved changes first. **Keep Running** preserves the session. **Force Quit** terminates only the process started by this launcher and may discard unsaved work.
 
-- Samostatný Wine v uživatelské knihovně a vlastní 64bitové prostředí Windows (prefix). Instalace v Boot Campu a ostatní prostředí Wine zůstávají oddělená.
-- Původní [instalátor Genelec](https://www.genelec.com/smart-ip-manager) beze změn. Tento repozitář neobsahuje binární soubory Genelec, Apple ani Wine.
-- Ověření začíná spuštěním aplikace. Následuje kontrola služby Bonjour, vyhledání zařízení a načtení stavu. Každý krok má vlastní výsledek.
-- Do Gitu patří postupy, zdroje pomocných nástrojů a shrnutí měření. Logy, údaje o zařízeních, adresy v síti a soukromé soubory zůstávají lokální.
+## Scope
 
-[Postup a kontrolní součty](docs/postup.md) · [Průběh ověření](docs/overeni.md)
+- Wine runs from a dedicated installation in the user’s Library folder with its own 64-bit Windows environment (Wine prefix). The Boot Camp installation and other Wine prefixes remain separate.
+- The original [Genelec installer](https://www.genelec.com/smart-ip-manager) is unmodified. This repository contains no binaries from Genelec, Apple, or Wine.
+- Verification covers application startup, the Bonjour service, device discovery, and reading device status. Each step has its own result.
+- Git tracks procedures, source code for the helper tools, and measurement summaries. Logs, device identifiers, network addresses, and private files stay on the Mac.
+
+[Installation and checksums](docs/installation.md) · [Verification log](docs/verification.md)

@@ -1,4 +1,4 @@
-// Testuje funkce potřebné pro překreslení okna. Neotevírá spojení s reproduktory.
+// Test the functions needed to repaint the window without connecting to any speakers.
 #include <windows.h>
 #include <dxgi.h>
 #include <cstdio>

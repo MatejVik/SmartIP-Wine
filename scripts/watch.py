@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Souběžné měření dvou už vyhledaných Geneleců na macOS, bez změn konfigurace."""
+"""Monitor two previously discovered Genelec speakers simultaneously on macOS without changing their configuration."""
 import argparse
 import getpass
 import ipaddress
@@ -13,8 +13,8 @@ import time
 from datetime import datetime
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("interface", help="Rozhraní, na kterém byly obě služby ohlášeny")
-parser.add_argument("speakers", nargs=2, type=ipaddress.IPv4Address, help="Ověřené adresy správy ze služby _smart_ip._tcp")
+parser.add_argument("interface", help="Network interface on which both services were advertised")
+parser.add_argument("speakers", nargs=2, type=ipaddress.IPv4Address, help="Verified management addresses from the _smart_ip._tcp service")
 parser.add_argument("--seconds", type=int, default=360, choices=range(10,3601), metavar="10..3600")
 args = parser.parse_args()
 iface = socket.if_nametoindex(args.interface)
@@ -27,11 +27,11 @@ for ip, mask in re.findall(r"\binet ([\d.]+) netmask (0x[0-9a-f]+)", config):
            and not addr.is_loopback and not addr.is_multicast for addr in args.speakers):
         ranges.append(subnet)
 if len(ranges) != 1 or len(set(args.speakers)) != 2:
-    parser.error("Zadej dvě různé adresy zařízení přímo na zvoleném rozhraní.")
+    parser.error("Specify two distinct device addresses on a subnet directly connected to the selected interface.")
 folder = Path.home() / "Library/Application Support/SmartIP-Wine/Prefix/drive_c/users"
 log = folder / getpass.getuser() / "AppData/Roaming/SmartIP/log.txt"
 if not log.is_file():
-    parser.error("Spusť nejprve Smart IP Manager.")
+    parser.error("Start Smart IP Manager first.")
 start = time.monotonic()
 children = {}
 events = selectors.DefaultSelector()
@@ -99,7 +99,7 @@ def digest(label, line):
         elif "timeout" in line.lower():
             report("timeout",speaker=label)
 
-# Čísla zařízení v logu jsou nezávislá na pořadí adres pro ICMP.
+# Device numbers in the log are independent of the order of the ICMP target addresses.
 for line in log.read_bytes()[:offset].decode("utf8","replace").splitlines():
     parse_app(line,True)
 report("begin",previous_states=last,seconds=args.seconds)
@@ -109,8 +109,8 @@ try:
         spawn(label,["/sbin/ping","-n","-i","1","-c",str(args.seconds),"-W","800",
                      "-S",str(ranges[0].ip),str(addr)])
     buffers = dict.fromkeys(children,b"")
-    # macOS může naplánovat jednotlivé pingy o několik ms později.
-    # Po uplynutí cílové doby necháme doběhnout zadaný počet vzorků.
+    # macOS may schedule individual pings a few milliseconds late.
+    # Allow extra time after the target duration to collect the requested number of samples.
     ping_running = {"A","B"}
     deadline = args.seconds + min(60, max(5, args.seconds * 0.02))
     while time.monotonic() - start < deadline:

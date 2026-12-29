@@ -1,115 +1,115 @@
-# Firmware Genelec 44x0 pro dvojici 4430
+# Genelec 44x0 firmware for two 4430 speakers
 
-## Výsledek aktualizace přes Wine dne 29. 12. 2026
+## Results of the update under Wine on 29 December 2026
 
-**Oba Genelecy 4430 mají potvrzený firmware `44x0-1.5.2-202608130829`, sestavení `be2ab9`.** Použili jsme Smart IP Manager 1.0.43 na macOS 15.7.9 s Wine 11.0 a spouštěčem 1.2. Přenos i potvrzení provedl Manager. Přes veřejné API jsme pouze četli stav.
+**Both Genelec 4430 speakers are running firmware `44x0-1.5.2-202608130829`, build `be2ab9`, and both updates have been confirmed.** We used Smart IP Manager 1.0.43 on macOS 15.7.9 with Wine 11.0 and launcher 1.2. Manager handled both the upload and confirmation. We used the public API only to read status information.
 
-| Pořadí | Původní verze | Začátek přenosu | Přenos dokončen, Offline | Online a výzva Confirm | Do návratu Online od konce přenosu |
+| Update order | Original version | Upload started | Upload finished, Offline | Online with Confirm prompt | Time from upload completion to Online |
 | --- | --- | --- | --- | --- | --- |
-| První kus | 1.3.6 | 13:04:48 | 13:04:51 | 13:05:29 | 38 s |
-| Druhý kus | 1.4.5 | 13:11:57 | 13:12:00 | 13:12:42 | 42 s |
+| First speaker | 1.3.6 | 13:04:48 | 13:04:51 | 13:05:29 | 38 s |
+| Second speaker | 1.4.5 | 13:11:57 | 13:12:00 | 13:12:42 | 42 s |
 
-Časy vycházejí z lokálního logu Manageru s přesností na sekundy. Doba změny stavu v aplikaci neurčuje přesnou délku výpadku zvuku. Každý přenos proběhl jednou. Druhý kus jsme aktualizovali po samostatném pokynu a ověření výsledku prvního. Během každé aktualizace zůstal druhý reproduktor v logu Online.
+Timestamps in Manager’s local log have one-second resolution. The time between status changes in the application does not establish the exact duration of the audio interruption. We uploaded the firmware once per speaker. We updated the second speaker only after verifying the first update and receiving separate authorization. During each update, the other speaker remained Online in the log.
 
-### Postup a ověření
+### Procedure and verification
 
-1. Na kartě **Info** jsme před přenosem zkontrolovali model, verzi, identitu zařízení a plné napájení PoE. Pomocný nástroj ve Wine ovládal pouze okno Manageru. Před stiskem **Update** a **Confirm** vždy ověřil aktuální výběr proti právě zkontrolovanému obrazu karty a identitě v síti.
-2. Po automatickém restartu každého kusu jsme ověřili identitu, verzi 1.5.2 a stav Active. Pak jsme v Manageru stiskli **Confirm** a ověřili zmizení výzvy. V novém běhu po první aktualizaci byla nabídka už jen pro druhý kus.
-3. Po druhém potvrzení jsme zavřeli Manager. Oba reproduktory odpověděly HTTP 200 na čtení `device/info`, `device/pwr` i `events` přes veřejné API. Oba uvedly shodné fwId a build, stav ACTIVE a plné napájení. Odpovědi neobsahovaly pole `confirmFwUpdate`. Samotná absence tohoto pole by k ověření nestačila.
-4. V nové relaci byly oba kusy ve 13:13:46 Online. Ve 13:13:54 log pro každý zvlášť uváděl **Firmware is up to date.** V okně nebyla žádná další výzva k aktualizaci ani potvrzení.
+1. Before each upload, we checked the model, firmware version, device identity, and full PoE power on the **Info** tab. A helper running under Wine controlled only the Manager window. Before clicking **Update** and again before clicking **Confirm**, it checked the current selection against the image of the tab we had just reviewed and verified the device’s network identity.
+2. After each speaker rebooted automatically, we verified its identity, firmware version 1.5.2, and Active power state. We then clicked **Confirm** in Manager and verified that the prompt disappeared. When we relaunched Manager after the first update, it offered an update only for the second speaker.
+3. After the second confirmation, we closed Manager. Both speakers returned HTTP 200 for reads of `device/info`, `device/pwr`, and `events` through the public API. Both reported the same `fwId` and build, an `ACTIVE` power state, and full power. The responses omitted the `confirmFwUpdate` field. Its absence alone would have been insufficient to verify confirmation.
+4. In a new session, both speakers were Online at 13:13:46. At 13:13:54, Manager logged `Firmware is up to date.` for each speaker. The window showed no further update or confirmation prompts.
 
-### Přechodné chyby a hranice testu
+### Transient errors and test limitations
 
-Při návratu prvního kusu Manager třikrát nezískal odpověď na čtení informací o zařízení. Poslední pokus ve 13:05:28 zaznamenal jako Error. O sekundu později zaznamenal Online a jedno varování při čtení událostí. Po potvrzení zůstal v okně stav Error, přestože zařízení odpovídalo na dotazy včetně provozních údajů. Po novém spuštění samotného Manageru hlášení zmizelo. Příčina chyby čtení událostí zůstává neprokázaná. Firmware jsme kvůli hlášení znovu nenahrávali.
+While the first speaker was coming back online, Manager received no response to three requests for device information. It logged the final attempt at 13:05:28 as an Error. One second later, it logged Online and one warning about a failed event read. After confirmation, the window still showed Error even though the speaker was responding to queries, including requests for operating data. Restarting Manager alone cleared the message. The cause of the event read failure remains undetermined. We did not upload the firmware again in response to the message.
 
-Při přenosu na druhý kus přišlo pět upozornění na využití CPU 97 až 99 %. Při závěrečné kontrole přes API hlásily oba kusy 65 %. V nové relaci se chyby spojení ani tato varování neopakovaly.
+During the upload to the second speaker, Manager reported five CPU load warnings ranging from 97% to 99%. Both speakers reported 65% during the final API check. The connection errors and CPU load warnings did not recur in the new session.
 
-Další restart reproduktorů po potvrzení jsme nevyvolali. Netestovali jsme zvuk, Dante streamy ani provoz po odpojení PoE. Firmware přijímačů Dante jsme neměnili. Snímky, logy, identifikátory a jednorázové nástroje k ovládání okna zůstaly mimo Git.
+We did not initiate another speaker reboot after confirmation. We did not test audio, Dante streams, or operation after disconnecting PoE. We left the Dante receiver firmware unchanged. Screenshots, logs, device identifiers, and the one-off tools for controlling the window stayed out of Git.
 
-## Výchozí stav a posouzení před aktualizací
+## Baseline and pre-update assessment
 
-Následující posouzení zachycuje stav před oběma přenosy. Při zkoušce nativní cesty jsme stáhli balíček pouze na Mac. Přímý zápis přes API neproběhl.
+The following assessment records the situation before either upload. When testing the native macOS approach, we downloaded the package to the Mac only. We performed no direct writes through the API.
 
-Smart IP Manager 1.0.43 v jedné relaci dvakrát zaznamenal stejnou nabídku pro oba reproduktory. V okně měly oba řádky stav **Update available** a zóna zobrazovala **Profile 0**. Obě služby Bonjour uváděly modelovou řadu 4430.
+Smart IP Manager 1.0.43 logged the same update offer twice for both speakers in a single session. Both rows showed **Update available**, and the zone displayed **Profile 0**. Both Bonjour services identified the 4430 model series.
 
-| Řádek v době ověření | Model | Běžící firmware podle zařízení | Nabídka Manageru |
+| Row at the time of verification | Model | Running firmware reported by the device | Version offered by Manager |
 | --- | --- | --- | --- |
-| Horní | 4430 | `44x0-1.4.5-202412161040` | `44x0-1.5.2-202608130829` |
-| Dolní | 4430 | `44x0-1.3.6-202302200900` | `44x0-1.5.2-202608130829` |
+| Top | 4430 | `44x0-1.4.5-202412161040` | `44x0-1.5.2-202608130829` |
+| Bottom | 4430 | `44x0-1.3.6-202302200900` | `44x0-1.5.2-202608130829` |
 
-Pořadí řádků se může po vyhledání změnit. Před případným zásahem kus identifikovat podle **Info → Software**. Polohu vlevo nebo vpravo v místnosti jsme neověřovali. Verze se týkají řídicí části Smart IP. Firmware přijímače Dante se spravuje samostatně.
+Row order can change after device discovery. Before taking action, identify the speaker using **Info → Software**. We did not verify which speaker was on the left or right in the room. These versions refer to the Smart IP control firmware. The Dante receiver firmware is managed separately.
 
-[Seznam verzí Genelec Cloud](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/fwversions.php?upgrade_id=10&versions_limit=16) pro tuto skupinu zařízení při kontrole odpovídal nabídce v logu. [Produktová stránka Manageru](https://www.genelec.com/smart-ip-manager) ještě uváděla 1.4.9 ze září 2025. Pro posouzení nabízené verze jsme použili [poznámky výrobce k přesnému sestavení 1.5.2 ze 13. 8. 2026](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.5.2-202608130829). Při prvním porovnání jsme četli jen textová metadata. Katalog obsahoval [jiné sestavení 1.4.5](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.4.5-202411281053) než horní kus. Přesný rozdíl mezi těmito dvěma sestaveními výrobce v dostupných poznámkách nevysvětluje. Pro určení běžící verze má přednost odpověď zařízení.
+At the time of the check, the [Genelec Cloud version list](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/fwversions.php?upgrade_id=10&versions_limit=16) for this device group matched the update offered in the log. The [Manager product page](https://www.genelec.com/smart-ip-manager) still listed 1.4.9 from September 2025. To evaluate the offered version, we used [Genelec’s release notes for the exact 1.5.2 build dated 13 August 2026](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.5.2-202608130829). For the initial comparison, we read only the text metadata. The catalog listed a [different build of 1.4.5](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.4.5-202411281053) from the one running on the speaker in the top row. The available release notes do not explain the exact difference between the two builds. The device’s own response takes precedence when identifying the running version.
 
-### Jak jsme ověřili běžící verze
+### How we verified the running versions
 
-Adresy obou řádků jsme přiřadili k zařízením podle údajů v logu, místní tabulky sousedů a rozhraní USB Ethernetu. Ověřili jsme, že na řídicím portu neběží jiné spojení. [Příručka API na str. 9](https://applicationmarket.crestron.com/content/Help/Genelec/Smart_IP_API_Documentation.pdf#page=9) varuje před souběžnou komunikací z Manageru a API. Manager zůstal otevřený s dialogem Network. Jeho proces jsme na 0,336 s pozastavili a ověřili jeho pozastavení před každým dotazem. Tento způsob oddělení komunikace výrobce výslovně nepopisuje. Pro běžnou kontrolu doporučujeme přímo kartu Info, případně API po ukončení Manageru.
+We matched the addresses in both rows to the devices using the log, the local neighbor table, and the USB Ethernet interface. We verified that no other connection was active on the control port. [Page 9 of the API guide](https://applicationmarket.crestron.com/content/Help/Genelec/Smart_IP_API_Documentation.pdf#page=9) warns against using Manager and the API concurrently. Manager remained open with the Network dialog displayed. We suspended its process for 0.336 s and verified that it was suspended before each request. Genelec does not explicitly describe this method of keeping the two clients from communicating at the same time. For routine checks, we recommend using the Info tab directly or closing Manager before using the API.
 
-Každý kus odpověděl HTTP 200 na jediný požadavek `GET /public/v1/device/info`. Z [odpovědi podle příručky API na str. 13](https://applicationmarket.crestron.com/content/Help/Genelec/Smart_IP_API_Documentation.pdf#page=13) jsme použili `fwId`, `model` a `upgradeId`. Oba kusy uvedly stejnou skupinu aktualizací 10. Po obnovení běhu Manageru zůstalo aktivní spojení s Bonjour a log hlásil oba kusy Online bez dalšího přechodu do Offline.
+Each speaker returned HTTP 200 to a single `GET /public/v1/device/info` request. We used the `fwId`, `model`, and `upgradeId` fields from the [response described on page 13 of the API guide](https://applicationmarket.crestron.com/content/Help/Genelec/Smart_IP_API_Documentation.pdf#page=13). Both speakers reported update group 10. After we resumed Manager, the Bonjour connection remained active and the log showed both speakers Online with no further transitions to Offline.
 
-### Rozhodnutí pro každý kus
+### Assessment for each speaker
 
-- **Dolní řádek, 1.3.6.** Aktualizaci doporučujeme naplánovat. Od této verze Genelec upravil [přesnost ukládání filtrů, časování úsporného režimu a spojení keep-alive](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.3.13-202311101136) a [DHCP při startu](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.3.19-202403071454). [Verze 1.4.0 až 1.4.2](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.4.2-202408150941) přidaly multicastové řízení a správu basů pro subwoofer, opravily navazování spojení TCP/IP a přidaly obnovu při určité chybě aktualizace. Na tuto novější obnovu se při prvním přechodu z 1.3.6 nelze spoléhat.
-- **Horní řádek, 1.4.5.** Sjednocení verzí je rozumné při stejné údržbě. Pokud při startu se síťovým vstupem není slyšet lupnutí a ponechání poslední hlasitosti není potřeba, je přínos menší. Pro oba kusy je relevantní změna chování profilu 0.
+- **Bottom row, 1.3.6.** We recommended scheduling an update. Since that release, Genelec had improved [the precision of stored filter coefficients, power-saving mode timing, and keep-alive connections](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.3.13-202311101136) and [DHCP at startup](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.3.19-202403071454). [Versions 1.4.0 through 1.4.2](https://glmcloud.genelec.com/GenelecCloud/Firmware/v1/releasenote.php?bundle_name=44x0-1.4.2-202408150941) added multicast control and subwoofer bass management, fixed a problem with TCP/IP connection establishment, and introduced recovery from a specific firmware update error. The first upgrade from 1.3.6 cannot rely on that newer recovery feature.
+- **Top row, 1.4.5.** Bringing both speakers to the same version during the same maintenance window made sense. The benefit was smaller if there was no audible pop at startup with the network audio input active and no need to retain the last volume setting. The change to Profile 0 applied to both speakers.
 
-V dostupném postupu jsme nenašli požadavek na meziverzi. Nabídka 1.5.2 sama o sobě neověřuje průběh přímého přechodu ze staršího firmwaru. Před případnou instalací použít nabídku aktuálního Manageru pro konkrétní kus a respektovat případné pokyny výrobce.
+We found no requirement for an intermediate version in the available procedure. The offer of 1.5.2 alone did not establish that a direct upgrade from older firmware would succeed. Before installation, check which version the current release of Smart IP Manager offers for each speaker and follow any instructions from Genelec.
 
-## Co může aktualizace změnit
+## What the update can change
 
-| Verze | Změny důležité pro řadu 44x0 podle Genelecu |
+| Version | Changes relevant to the 44x0 series according to Genelec |
 | --- | --- |
-| 1.5.2 | Po restartu se obnoví naposledy používaná hlasitost také u profilu 0. Před restartem je proto důležité zkontrolovat úroveň poslechu. |
-| 1.5.0 | Přibyla podpora nového typu externí paměti QSPI flash a její automatické rozpoznání při startu. Přínos závisí na osazeném hardwaru. |
-| 1.4.9 | Upravený start může podle výrobce odstranit problém z 1.4.8, kdy se v některých instalacích mohl po spuštění ozvat hlasitý bílý šum. |
-| 1.4.8 | Oprava občasného lupnutí při startu s aktivním síťovým vstupem AoIP. |
-| 1.4.7 | Oprava připojení ke skupině multicast při statické IP adrese. |
-| 1.4.6 | Časový limit spojení keep-alive se zkrátil na minutu. |
-| 1.4.2 a 1.4.1 | Starší úpravy obnovy při určité chybě aktualizace a spolehlivosti navazování spojení TCP/IP. |
+| 1.5.2 | The speaker restores the last volume setting after reboot, including when using Profile 0. Check the listening level before rebooting. |
+| 1.5.0 | Added support for a new type of external QSPI flash memory and automatic detection at startup. The benefit depends on the installed hardware. |
+| 1.4.9 | According to Genelec, the revised startup sequence may resolve an issue in 1.4.8 that could cause loud white noise after startup in some installations. |
+| 1.4.8 | Fixed an occasional pop at startup with the AoIP input active. |
+| 1.4.7 | Fixed an issue with joining a multicast group when using a static IP address. |
+| 1.4.6 | Reduced the keep-alive connection timeout to one minute. |
+| 1.4.2 and 1.4.1 | Earlier changes introduced recovery from a specific update error and improved the reliability of TCP/IP connection establishment. |
 
-Starší položky mají význam podle výchozí verze konkrétního kusu. Výrobce u 1.5.2 neuvádí bezpečnostní opravu ani změnu vyhledávání zařízení. [Krátké Offline při ruční obnově seznamu](stabilita.md#ruční-obnova-ve-stejné-relaci) jsme pozorovali v Manageru. Nelze slíbit, že aktualizace toto chování změní.
+The relevance of earlier changes depends on each speaker’s starting version. Genelec lists no security fix or change to device discovery for 1.5.2. We observed a [brief Offline indication during a manual device list refresh](stability.md#manual-refresh-in-the-same-session) in Manager. There is no guarantee that the update will change this behavior.
 
-## Přímá aktualizace z macOS přes API
+## Updating directly from macOS through the API
 
-**Zápis neproběhl.** Z macOS lze zjistit běžící verzi, načíst nabídku Genelec Cloud a stáhnout odpovídající balíček. Pro instalaci a následné potvrzení jsme nenašli ověřený postup bez Smart IP Manageru. Při této kontrole nebyl na zařízení odeslán žádný zkušební zápis.
+**We performed no writes through the API.** From macOS, we could identify the running version, retrieve the update offer from Genelec Cloud, and download the matching package. We found no verified procedure for installing and confirming it without Smart IP Manager. We sent no test writes to either device during this check.
 
-### Kontrola balíčku na Macu
+### Checking the package on the Mac
 
-Nativní klient macOS stáhl přes HTTPS z Genelec Cloud soubor označený serverem jako `44x0-1.5.2-202608130829.bun`. Odpověď HTTP 200 obsahovala 406 396 bajtů, přesně podle Content-Length. Obě přečtené položky v hlavičce souhlasily s nabídkou i se skupinou zařízení.
+A native macOS client downloaded the file from Genelec Cloud over HTTPS. The server identified the file as `44x0-1.5.2-202608130829.bun`. The HTTP 200 response contained 406,396 bytes, exactly matching Content-Length. Both entries we read in the header matched the offered version and the device group.
 
-| Údaj | Ověřená hodnota |
+| Field | Verified value |
 | --- | --- |
 | fwId | `44x0-1.5.2-202608130829` |
-| upgradeId | `10` u balíčku i obou reproduktorů |
+| upgradeId | `10` for the package and both speakers |
 | build | `be2ab9` |
-| Lokálně vypočtený SHA-256 | `f876de50edec5393fc09e3e5297448fa5eb83680c858912dde7c0d0ac9d3566a` |
+| Locally calculated SHA-256 | `f876de50edec5393fc09e3e5297448fa5eb83680c858912dde7c0d0ac9d3566a` |
 
-Otisk identifikuje staženou kopii. Neproběhlo nezávislé ověření podpisu výrobcem. Balíček zůstává mimo repozitář.
+The hash identifies the downloaded copy. We did not independently verify the manufacturer’s signature. The package remains outside the repository.
 
-### Rozsah veřejného rozhraní
+### Scope of the public API
 
-- [Genelec Smart IP API](https://www.genelec.com/smart-ip-api) je určené k ovládání a dohledu. [Veřejně dostupná příručka v1 rev. 0.8.4, strana 4](https://applicationmarket.crestron.com/content/Help/Genelec/Smart_IP_API_Documentation.pdf#page=4) uvádí platnost od firmwaru 1.3.25. Starší kus s 1.3.6 je mimo tento rozsah, i když na čtení verze odpověděl.
-- [Strana 13](https://applicationmarket.crestron.com/content/Help/Genelec/Smart_IP_API_Documentation.pdf#page=13) popisuje `confirmFwUpdate` jako údaj v odpovědi na čtení stavu. Ve specifikaci chybí postup přenosu balíčku i příkaz pro jeho trvalé potvrzení. Ve [veřejném modulu pro Crestron](https://github.com/Specialelektronik/Genelec) jsme našli čtení informací o firmwaru. Ověřenou implementaci celého přenosu jsme nedohledali.
-- V instalovaném Manageru 1.0.43 jsou textové odkazy na přenos firmwaru. Samy neověřují formát přenosu, podmínky úspěchu a způsob potvrzení pro obě výchozí verze. [Postup výrobce](https://support.genelec.com/hc/en-us/articles/9465351235346-How-do-I-update-the-firmware-on-the-4400-series-using-Smart-IP-Manager) vyžaduje kontrolu po automatickém restartu a potvrzení v Manageru. Bez potvrzení se při dalším restartu obnoví předchozí verze.
+- The [Genelec Smart IP API](https://www.genelec.com/smart-ip-api) supports control and monitoring. [Page 4 of the publicly available v1 guide, revision 0.8.4](https://applicationmarket.crestron.com/content/Help/Genelec/Smart_IP_API_Documentation.pdf#page=4) states that it applies to firmware 1.3.25 and later. The older speaker running 1.3.6 fell outside that scope, although it responded to the version query.
+- [Page 13](https://applicationmarket.crestron.com/content/Help/Genelec/Smart_IP_API_Documentation.pdf#page=13) describes `confirmFwUpdate` as a field in a status response. The specification provides neither a procedure for uploading the package nor a command for confirming the update permanently. We found support for reading firmware information in the [public Crestron module](https://github.com/Specialelektronik/Genelec). We found no verified implementation of the complete upload procedure.
+- The installed Manager 1.0.43 contains text strings referring to firmware uploads. Those strings alone do not establish the transfer format, success criteria, or confirmation procedure for both starting versions. [Genelec’s procedure](https://support.genelec.com/hc/en-us/articles/9465351235346-How-do-I-update-the-firmware-on-the-4400-series-using-Smart-IP-Manager) calls for checking the speaker after its automatic reboot and confirming the update in Manager. Without confirmation, the speaker reverts to the previous version on the next reboot.
 
-Pro přímou instalaci by bylo potřeba získat od Genelecu specifikaci přenosu a potvrzení pro 4430, ověřit možnost přechodu z obou verzí na 1.5.2 a zjistit postup při přerušení zápisu. Aktualizace přijímače Dante tento postup nenahradí.
+A direct installation would require obtaining the upload and confirmation specification for the 4430 from Genelec, verifying the upgrade path from both starting versions to 1.5.2, and establishing how to handle an interrupted write. Updating the Dante receiver cannot substitute for this procedure.
 
-## Proč dát přednost nativním Windows
+## Why we recommended running Windows natively
 
-Genelec pro Smart IP Manager [uvádí Windows 10 a 11](https://support.genelec.com/hc/en-us/articles/360013237019-How-can-I-control-the-system). Pro aktualizaci přes Wine jsme nedohledali ověření výrobcem. Na tomto Macu funguje vyhledání, čtení stavu a kontrola dostupnosti nové verze. [Měření spojení](stabilita.md) nepokrývalo přenos firmwaru, opětovné nalezení restartovaného reproduktoru ani potvrzení. [Lokální úprava vykreslování](zobrazeni.md) řeší překreslení okna.
+Genelec [lists Windows 10 and 11](https://support.genelec.com/hc/en-us/articles/360013237019-How-can-I-control-the-system) for Smart IP Manager. We found no evidence that Genelec had validated firmware updates under Wine. On this Mac, device discovery, status queries, and update checks worked. The [connection tests](stability.md) did not cover firmware uploads, rediscovery of a rebooted speaker, or confirmation. The [local rendering fix](display.md) addresses window repainting.
 
-[Postup Genelecu pro řadu 4400](https://support.genelec.com/hc/en-us/articles/9465351235346-How-do-I-update-the-firmware-on-the-4400-series-using-Smart-IP-Manager) popisuje automatický restart po přenosu a krátkou nedostupnost zařízení. Oranžová ikona po návratu znamená, že nová verze čeká na potvrzení. Bez potvrzení se při dalším restartu vrátí předchozí firmware. Tato pojistka se týká již spuštěné nové verze. Výrobce zde nezaručuje obnovu při přerušení zápisu nebo ztrátě napájení.
+[Genelec’s procedure for the 4400 series](https://support.genelec.com/hc/en-us/articles/9465351235346-How-do-I-update-the-firmware-on-the-4400-series-using-Smart-IP-Manager) describes an automatic reboot after the upload and a brief period when the speaker is unavailable. An orange icon when the speaker returns means that the new firmware is awaiting confirmation. Without confirmation, the speaker reverts to the previous firmware on its next reboot. This safeguard applies once the new firmware is running. Genelec makes no guarantee in this procedure that the speaker will recover from an interrupted write or a loss of power.
 
-## Lze ve Wine nahrát firmware a odložit restart?
+## Can you upload firmware under Wine and defer the reboot?
 
-**Původní požadavek bez restartu jsme ve 13:00 odložili. K přenosům došlo až po povolení restartu.** Podle [manuálu Genelec, oddíl 5.5.3.4, kroky 2 až 4](https://assets.ctfassets.net/4zjnzn055a4v/HudzI5IcGBkjZI1jW3EnY/28e3c8e2f9db538280770bbb5f52aee5/Smart_IP_Manager_Operating_Manual_6-2026.pdf#page=35) po dokončení přenosu následuje automatický restart reproduktoru. Pro Smart IP Manager 1.0.43 jsme nedohledali volbu pro odložení tohoto restartu.
+**At 13:00 we deferred the original request to upload without rebooting. We proceeded with the uploads only after receiving authorization to reboot.** According to the [Genelec manual, section 5.5.3.4, steps 2 through 4](https://assets.ctfassets.net/4zjnzn055a4v/HudzI5IcGBkjZI1jW3EnY/28e3c8e2f9db538280770bbb5f52aee5/Smart_IP_Manager_Operating_Manual_6-2026.pdf#page=35), the speaker reboots automatically when the upload finishes. We found no option in Smart IP Manager 1.0.43 to defer that reboot.
 
-Tlačítko **Confirm** se používá až po návratu zařízení do sítě. Jeho vynecháním se první restart neodloží. Při kontrole ve 13:00 Manager evidoval dva reproduktory Online a dvě nabídky 1.5.2. Log aktuální relace neobsahoval zahájení přenosu. Soubor připravený na Macu zůstal mimo reproduktory.
+The **Confirm** button is used only after the speaker returns to the network. Skipping confirmation does not delay the first reboot. At 13:00 Manager showed two speakers Online and offered 1.5.2 for both. The session log showed that no upload had started at that point. The file prepared on the Mac had not been sent to either speaker.
 
-## Doporučení pro případný pozdější zásah
+## Recommendations for future updates
 
-1. Naplánovat odstávku zvuku. V aktuálním Manageru na nativních Windows zaznamenat původní verze a nastavení obou kusů, včetně profilu, úrovně, vstupů a směrování zvuku. Zkontrolovat, že nabídka verze je stále stejná.
-2. Zajistit spolehlivý Ethernet, nepřerušované napájení PoE a napájení počítače bez uspání. Před restartem ztlumit zdroj zvuku a zkontrolovat poslední nastavenou hlasitost.
-3. Řešit vždy jeden reproduktor. Během přenosu neukončovat aplikaci, neobnovovat seznam a neodpojovat kabel. Po návratu ověřit verzi, stav, profil, úroveň a funkci zvuku při nízké hlasitosti. Teprve po úspěšné kontrole potvrdit novou verzi a poté řešit druhý kus.
-4. Při chybě druhý kus ponechat beze změny. Při nejasném stavu zápisu nevynucovat restart. Zaznamenat stav a řešit ho s podporou Genelec.
+1. Schedule an audio outage. Using the current version of Smart IP Manager on a computer running Windows natively, record the original versions and settings for both speakers, including the profile, level, inputs, and audio routing. Verify that the offered version is still the same.
+2. Ensure a reliable Ethernet connection, uninterrupted PoE, and a continuous power supply to the computer. Prevent the computer from going to sleep. Before rebooting, mute the audio source and check the last volume setting.
+3. Update one speaker at a time. During the upload, do not close the application, refresh the device list, or disconnect the cable. When the speaker returns, verify the version, status, profile, and level, then test audio at low volume. Confirm the new version only after these checks pass. Then proceed to the second speaker.
+4. If an error occurs, leave the second speaker unchanged. If the state of the write is unclear, do not force a reboot. Record the status and contact Genelec support.
 
-[Manuál Smart IP Manager 6/2026, oddíly 5.5.3.4 a 5.5.3.5](https://assets.ctfassets.net/4zjnzn055a4v/HudzI5IcGBkjZI1jW3EnY/28e3c8e2f9db538280770bbb5f52aee5/Smart_IP_Manager_Operating_Manual_6-2026.pdf#page=35) popisuje potvrzení, údaje na kartě Info a samostatnou správu firmwaru přijímače Dante.
+The [Smart IP Manager manual, June 2026, sections 5.5.3.4 and 5.5.3.5](https://assets.ctfassets.net/4zjnzn055a4v/HudzI5IcGBkjZI1jW3EnY/28e3c8e2f9db538280770bbb5f52aee5/Smart_IP_Manager_Operating_Manual_6-2026.pdf#page=35) describes confirmation, the information on the Info tab, and separate management of the Dante receiver firmware.

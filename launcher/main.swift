@@ -1,7 +1,7 @@
 import AppKit
 import Darwin
 
-// Nativní spouštěč žije jen tak dlouho jako jeho vlastní potomek ve Wine.
+// The native launcher runs only as long as its Wine child process.
 final class Manager: NSObject, NSApplicationDelegate {
     private let files = FileManager.default
     private let base = FileManager.default.homeDirectoryForCurrentUser
@@ -35,7 +35,7 @@ final class Manager: NSObject, NSApplicationDelegate {
         env["WINEPREFIX"] = prefix.path
         env["WINEARCH"] = "win64"
         env["WINEDLLOVERRIDES"] = "winemenubuilder.exe,mscoree,mshtml=d"
-        // Časování je určeno pouze pro Manager. Nástroje jako taskkill používají výchozí DXGI.
+        // Only Manager uses the timing workaround. Tools such as taskkill use the default DXGI implementation.
         if manager {
             env["WINEDLLOVERRIDES"] = "winemenubuilder.exe,mscoree,mshtml=d;d2d1=d;dxgi=n"
         }
@@ -53,18 +53,18 @@ final class Manager: NSObject, NSApplicationDelegate {
         guard files.isExecutableFile(atPath: bin.appendingPathComponent("wine").path),
               files.isReadableFile(atPath: folder.appendingPathComponent("dxgi.dll").path),
               files.isReadableFile(atPath: folder.appendingPathComponent("SmartIP.exe").path) else {
-            showError("Chybí Wine nebo Smart IP Manager ve složce " + base.path)
+            showError("Wine or Smart IP Manager is missing from " + base.path)
             return
         }
-        // Po případné aktualizaci výrobce nespouštět beze zprávy zastaralou kopii.
+        // Guard against launching an outdated copy after a vendor update.
         guard files.contentsEqual(atPath: original.appendingPathComponent("SmartIP.exe").path,
                                   andPath: folder.appendingPathComponent("SmartIP.exe").path) else {
-            showError("Verze Manageru se změnila. Obnov běhovou kopii podle návodu v repozitáři SmartIP-Wine.")
+            showError("The installed version of Smart IP Manager has changed. Follow the instructions in the SmartIP-Wine repository to refresh the runtime copy.")
             return
         }
         let log = base.appendingPathComponent("Logs/launcher.log")
         let fd = open(log.path, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0o600)
-        guard fd >= 0 else { showError("Nelze otevřít " + log.path); return }
+        guard fd >= 0 else { showError("Unable to open " + log.path); return }
         let output = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
         configure(child, ["./SmartIP.exe"])
         child.standardOutput = output
@@ -74,7 +74,7 @@ final class Manager: NSObject, NSApplicationDelegate {
                 guard let self = self else { return }
                 self.readyToExit = true
                 if task.terminationStatus != 0 && !self.forced {
-                    self.showError("Wine skončilo s kódem \(task.terminationStatus). Podrobnosti jsou v " + log.path)
+                    self.showError("Wine exited with code \(task.terminationStatus). For details, see " + log.path)
                 } else {
                     NSApp.terminate(nil)
                 }
@@ -87,9 +87,9 @@ final class Manager: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         let info = menu.addItem(withTitle: "Genelec Smart IP Manager", action: nil, keyEquivalent: "")
         info.isEnabled = false
-        menu.addItem(withTitle: "Otevřít složku projektů", action: #selector(projects), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "Open Projects Folder", action: #selector(projects), keyEquivalent: "").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Ukončit Smart IP Manager…", action: #selector(requestExit), keyEquivalent: "q").target = self
+        menu.addItem(withTitle: "Quit Smart IP Manager…", action: #selector(requestExit), keyEquivalent: "q").target = self
         status.menu = menu
         item = status
     }
@@ -109,7 +109,7 @@ final class Manager: NSObject, NSApplicationDelegate {
         guard child.isRunning, !waiting else { return }
         waiting = true
         item?.button?.title = "Smart IP…"
-        // Bez přepínače /F dostane aplikace možnost uložit rozpracované změny.
+        // Omit /F so the app has a chance to save pending changes.
         let close = Process()
         configure(close, ["taskkill", "/IM", "SmartIP.exe"])
         try? close.run()
@@ -117,10 +117,10 @@ final class Manager: NSObject, NSApplicationDelegate {
             guard let self = self, self.child.isRunning else { return }
             self.item?.button?.title = "Smart IP"
             let alert = NSAlert()
-            alert.messageText = "Smart IP Manager stále běží"
-            alert.informativeText = "Zkontroluj, zda aplikace čeká na potvrzení nebo uložení projektu. Vynucené ukončení může zahodit neuložené změny."
-            alert.addButton(withTitle: "Nechat běžet")
-            alert.addButton(withTitle: "Vynutit ukončení")
+            alert.messageText = "Smart IP Manager is still running"
+            alert.informativeText = "Check whether the app is waiting for you to confirm an action or save a project. Force quitting may discard unsaved changes."
+            alert.addButton(withTitle: "Keep Running")
+            alert.addButton(withTitle: "Force Quit")
             NSApp.activate(ignoringOtherApps: true)
             let choice = alert.runModal()
             self.waiting = false

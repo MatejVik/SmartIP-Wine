@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Anonymní shrnutí posledního startu Smart IP Manageru. Žádné dotazy na zařízení."""
+"""Summarize the last Smart IP Manager session without identifying or querying any devices."""
 from collections import Counter
 from pathlib import Path
 import getpass
@@ -12,28 +12,28 @@ root = home / "Library/Application Support/SmartIP-Wine"
 folder = root / "Prefix/drive_c/users" / getpass.getuser() / "AppData/Roaming/SmartIP"
 log = folder / "log.txt"
 if not log.is_file():
-    sys.exit("Chybí log Manageru. Spusť aplikaci alespoň jednou.")
+    sys.exit("Smart IP Manager log not found. Run the app at least once.")
 text = log.read_text(encoding="utf-8-sig", errors="replace")
 _, start, run = text.rpartition("Starting Smart IP (version: ")
 if not start:
-    sys.exit("V logu chybí začátek relace.")
+    sys.exit("The log has no session start marker.")
 version = re.match(r"[\d.]+", run)
-print("Poslední zaznamenané spuštění", version.group() if version else "?")
-print("Bonjour browser spuštěn:", "[mDNS] Starting Bonjour browser" in run)
-print("Připojení k multicastu:", "joinMulticast: true" in run)
-print("Neúspěšné požadavky (Could not connect):", run.count("Could not connect: "))
-print("Neznámý reproduktor v monitoru událostí:", run.count("Speaker not found in event monitor:"))
-print("Zahájeno řádné ukončení:", "Shutting down..." in run and "Stopping Bonjour browser" in run)
+print("Smart IP Manager version at last recorded startup", version.group() if version else "?")
+print("Bonjour browser started:", "[mDNS] Starting Bonjour browser" in run)
+print("Joined the multicast group:", "joinMulticast: true" in run)
+print("Failed requests (Could not connect):", run.count("Could not connect: "))
+print("Unknown speaker reports in the event monitor:", run.count("Speaker not found in event monitor:"))
+print("Graceful shutdown initiated:", "Shutting down..." in run and "Stopping Bonjour browser" in run)
 offline_after_online = 0
 states = {}
 for key, status in re.findall(r"([0-9A-Fa-f:-]{12,17}) Connection status: (\w+)", run):
     if states.get(key.lower()) == "Online" and status == "Offline":
         offline_after_online += 1
     states[key.lower()] = status
-print("Přechody Online → Offline:", offline_after_online)
-print("Počet unikátních zařízení:", len(states))
-print("Naposledy zaznamenané stavy:", dict(Counter(states.values())))
-# Na macOS lsof zkracuje název procesu. Kontrolujeme i pracovní adresář této instance.
+print("Online → Offline transitions:", offline_after_online)
+print("Unique devices:", len(states))
+print("Last recorded device states:", dict(Counter(states.values())))
+# On macOS, lsof truncates process names. Also check the working directory of this instance.
 lookup = subprocess.run(["/usr/sbin/lsof", "-nP", "-iTCP:5354", "-sTCP:ESTABLISHED",
                          "-Fpcn"], text=True, capture_output=True)
 app_dirs = (root / "Prefix/drive_c/Program Files (x86)/Genelec/SmartIP",
@@ -47,6 +47,6 @@ for segment in re.split(r"(?m)^p", lookup.stdout)[1:]:
                          text=True, capture_output=True)
     if any("n" + str(d) in cwd.stdout.splitlines() for d in app_dirs):
         connected = True
-print("Živé spojení této instance se službou Bonjour:", connected)
+print("This instance has a live connection to the Bonjour service:", connected)
 if not connected:
-    print("Stav zařízení v logu může být historický.")
+    print("The device states in the log may be out of date.")
