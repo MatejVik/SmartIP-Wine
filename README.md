@@ -6,7 +6,9 @@ Cílem je používat Genelec Smart IP Manager 1.0.43 na Intel Macu bez restartu 
 
 Ve Finderu otevřít **Přejít → Přejít do složky** (⇧⌘G), zadat `~/Applications` a otevřít **Smart IP Manager.app**. Aplikace se spouští bez Terminálu. V horní liště macOS je během jejího běhu nabídka **Smart IP** s přístupem k souborům a možností ukončení.
 
-**Ověřená verze spouštěče 1.2** na macOS 15.7.9 a Wine 11.0 opravuje prázdné okno `Uninitialized… / root`. Při startu jsme viděli **Found 2 devices**, dva řádky v zóně **Default** a stav **Online** u obou. Pozdější zpráva **Update available** oznamuje dostupnou aktualizaci. V testu se firmware do zařízení nenahrával.
+**Ověřená verze spouštěče 1.2** na macOS 15.7.9 a Wine 11.0 opravuje prázdné okno `Uninitialized… / root`. Při startu jsme viděli **Found 2 devices**, dva řádky v zóně **Default** a stav **Online** u obou.
+
+**29. 12. 2026 jsme přes Wine postupně aktualizovali dva Genelecy 4430 z 1.3.6 a 1.4.5 na 1.5.2.** Každý se automaticky restartoval a po návratu jsme aktualizaci potvrdili. Verzi ověřilo API obou zařízení a nová relace Manageru ukázala oba Online s aktuálním firmwarem. [Protokol aktualizací](docs/firmware.md) vysvětluje také dočasný stav Error u prvního kusu. Výsledek platí pro tuto dvojici a sestavu.
 
 Manager automaticky prohledává síťová rozhraní. V ověřené verzi 1.0.43 [Settings → Audio network](docs/stabilita.md#settings--audio-network-v-1043) obsahuje přihlašovací údaje a port pro monitorování. Síťovou kartu tam ručně vybrat nelze. Na testovaném Macu byla současně aktivní Wi-Fi a USB Ethernet a obě zařízení byla dostupná na Ethernetu bez ručního přepínání. Pro zobrazení detailu vybrat jméno zařízení vlevo, pravý panel před výběrem čeká na zvolení reproduktoru. Hlasitost, zvukové profily, změny konfigurace ani přenos zvuku tento projekt neověřuje.
 

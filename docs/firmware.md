@@ -1,8 +1,34 @@
 # Firmware Genelec 44x0 pro dvojici 4430
 
-## Posouzení z 29. 12. 2026
+## Výsledek aktualizace přes Wine dne 29. 12. 2026
 
-**Aktualizace má větší přínos pro kus s 1.3.6.** Při plánované odstávce dává smysl sjednotit oba na 1.5.2 v nativních Windows. Přes Wine aktualizaci zatím nedoporučujeme. Při následném ověření nativní cesty jsme stáhli balíček pouze na Mac. Do reproduktorů jsme firmware neposlali, nespustili jsme potvrzení ani restart a nezměnili jsme nastavení nebo napájení zařízení.
+**Oba Genelecy 4430 mají potvrzený firmware `44x0-1.5.2-202608130829`, sestavení `be2ab9`.** Použili jsme Smart IP Manager 1.0.43 na macOS 15.7.9 s Wine 11.0 a spouštěčem 1.2. Přenos i potvrzení provedl Manager. Přes veřejné API jsme pouze četli stav.
+
+| Pořadí | Původní verze | Začátek přenosu | Přenos dokončen, Offline | Online a výzva Confirm | Do návratu Online od konce přenosu |
+| --- | --- | --- | --- | --- | --- |
+| První kus | 1.3.6 | 13:04:48 | 13:04:51 | 13:05:29 | 38 s |
+| Druhý kus | 1.4.5 | 13:11:57 | 13:12:00 | 13:12:42 | 42 s |
+
+Časy vycházejí z lokálního logu Manageru s přesností na sekundy. Doba změny stavu v aplikaci neurčuje přesnou délku výpadku zvuku. Každý přenos proběhl jednou. Druhý kus jsme aktualizovali po samostatném pokynu a ověření výsledku prvního. Během každé aktualizace zůstal druhý reproduktor v logu Online.
+
+### Postup a ověření
+
+1. Na kartě **Info** jsme před přenosem zkontrolovali model, verzi, identitu zařízení a plné napájení PoE. Pomocný nástroj ve Wine ovládal pouze okno Manageru. Před stiskem **Update** a **Confirm** vždy ověřil aktuální výběr proti právě zkontrolovanému obrazu karty a identitě v síti.
+2. Po automatickém restartu každého kusu jsme ověřili identitu, verzi 1.5.2 a stav Active. Pak jsme v Manageru stiskli **Confirm** a ověřili zmizení výzvy. V novém běhu po první aktualizaci byla nabídka už jen pro druhý kus.
+3. Po druhém potvrzení jsme zavřeli Manager. Oba reproduktory odpověděly HTTP 200 na čtení `device/info`, `device/pwr` i `events` přes veřejné API. Oba uvedly shodné fwId a build, stav ACTIVE a plné napájení. Odpovědi neobsahovaly pole `confirmFwUpdate`. Samotná absence tohoto pole by k ověření nestačila.
+4. V nové relaci byly oba kusy ve 13:13:46 Online. Ve 13:13:54 log pro každý zvlášť uváděl **Firmware is up to date.** V okně nebyla žádná další výzva k aktualizaci ani potvrzení.
+
+### Přechodné chyby a hranice testu
+
+Při návratu prvního kusu Manager třikrát nezískal odpověď na čtení informací o zařízení. Poslední pokus ve 13:05:28 zaznamenal jako Error. O sekundu později zaznamenal Online a jedno varování při čtení událostí. Po potvrzení zůstal v okně stav Error, přestože zařízení odpovídalo na dotazy včetně provozních údajů. Po novém spuštění samotného Manageru hlášení zmizelo. Příčina chyby čtení událostí zůstává neprokázaná. Firmware jsme kvůli hlášení znovu nenahrávali.
+
+Při přenosu na druhý kus přišlo pět upozornění na využití CPU 97 až 99 %. Při závěrečné kontrole přes API hlásily oba kusy 65 %. V nové relaci se chyby spojení ani tato varování neopakovaly.
+
+Další restart reproduktorů po potvrzení jsme nevyvolali. Netestovali jsme zvuk, Dante streamy ani provoz po odpojení PoE. Firmware přijímačů Dante jsme neměnili. Snímky, logy, identifikátory a jednorázové nástroje k ovládání okna zůstaly mimo Git.
+
+## Výchozí stav a posouzení před aktualizací
+
+Následující posouzení zachycuje stav před oběma přenosy. Při zkoušce nativní cesty jsme stáhli balíček pouze na Mac. Přímý zápis přes API neproběhl.
 
 Smart IP Manager 1.0.43 v jedné relaci dvakrát zaznamenal stejnou nabídku pro oba reproduktory. V okně měly oba řádky stav **Update available** a zóna zobrazovala **Profile 0**. Obě služby Bonjour uváděly modelovou řadu 4430.
 
@@ -75,7 +101,7 @@ Genelec pro Smart IP Manager [uvádí Windows 10 a 11](https://support.genelec.c
 
 ## Lze ve Wine nahrát firmware a odložit restart?
 
-**Přenos jsme 29. 12. 2026 nespustili, protože podmínkou bylo zachovat oba reproduktory v provozu bez restartu.** Podle [manuálu Genelec, oddíl 5.5.3.4, kroky 2 až 4](https://assets.ctfassets.net/4zjnzn055a4v/HudzI5IcGBkjZI1jW3EnY/28e3c8e2f9db538280770bbb5f52aee5/Smart_IP_Manager_Operating_Manual_6-2026.pdf#page=35) po dokončení přenosu následuje automatický restart reproduktoru. Pro Smart IP Manager 1.0.43 jsme nedohledali volbu pro odložení tohoto restartu.
+**Původní požadavek bez restartu jsme ve 13:00 odložili. K přenosům došlo až po povolení restartu.** Podle [manuálu Genelec, oddíl 5.5.3.4, kroky 2 až 4](https://assets.ctfassets.net/4zjnzn055a4v/HudzI5IcGBkjZI1jW3EnY/28e3c8e2f9db538280770bbb5f52aee5/Smart_IP_Manager_Operating_Manual_6-2026.pdf#page=35) po dokončení přenosu následuje automatický restart reproduktoru. Pro Smart IP Manager 1.0.43 jsme nedohledali volbu pro odložení tohoto restartu.
 
 Tlačítko **Confirm** se používá až po návratu zařízení do sítě. Jeho vynecháním se první restart neodloží. Při kontrole ve 13:00 Manager evidoval dva reproduktory Online a dvě nabídky 1.5.2. Log aktuální relace neobsahoval zahájení přenosu. Soubor připravený na Macu zůstal mimo reproduktory.
 
