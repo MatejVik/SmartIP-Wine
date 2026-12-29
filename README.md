@@ -2,6 +2,12 @@
 
 This project documents how to run Genelec Smart IP Manager 1.0.43 on an Intel Mac without rebooting into Windows. It covers the local installation and tests of speaker discovery and status reporting. Genelec lists [Windows 10 and 11](https://support.genelec.com/hc/en-us/articles/360013237019-How-can-I-control-the-system) as supported operating systems.
 
+## English launcher for Intel Macs
+
+[Download launcher 1.2.1 for macOS (DMG)](https://github.com/MatejVik/SmartIP-Wine/releases/download/v1.2.1/SmartIP-Launcher-1.2.1-macOS-x86_64.dmg) · [Release notes and SHA-256](https://github.com/MatejVik/SmartIP-Wine/releases/tag/v1.2.1)
+
+The disk image contains the English menu bar launcher and installation instructions. It requires the [local Wine environment, Smart IP Manager and display fix](docs/installation.md). The launcher targets Intel Macs running macOS 12 or later and was tested on macOS 15.7.9. It has an ad hoc signature and is not notarized. See [Installing the English launcher](docs/installation.md#installing-the-english-launcher) for upgrade and rollback instructions.
+
 ## Starting the app on this Mac
 
 In Finder, choose **Go → Go to Folder** (⇧⌘G), enter `~/Applications`, and open **Smart IP Manager.app**. You can start the app without Terminal. While it runs, the **Smart IP** menu in the macOS menu bar lets you open the projects folder or quit the app.

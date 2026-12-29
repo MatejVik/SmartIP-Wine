@@ -84,7 +84,19 @@ fi
 
 6. Quit Manager. From the repository root, set `CXX` and run `./display/stage.sh` to prepare the [display fix and runtime copy](display.md). Then run `./launcher/build.sh` to build the launcher. The script checks the installation, builds a local app bundle, and applies an ad hoc signature. It refuses to overwrite an existing launcher. To choose another destination, pass an absolute path for the new `.app` bundle as the first argument. The launcher resolves the installation path relative to the user's home directory and requires a working runtime and prefix.
 
-## Launcher 1.2
+## Installing the English launcher
+
+Version 1.2.1 (build 4) adds English menus, dialogs and a local network permission description to the launcher. If you already have the working Wine installation and display fix, skip steps 1–6 above. For a new installation, complete the setup through `./display/stage.sh` in step 6 before using the disk image. You can skip the icon extraction in step 5 and the local launcher build when using the DMG.
+
+1. Download the [DMG and its SHA-256 file](https://github.com/MatejVik/SmartIP-Wine/releases/tag/v1.2.1) to the same folder. Check that the digest in the checksum file matches the release notes. In that folder, run `shasum -a 256 -c SmartIP-Launcher-1.2.1-macOS-x86_64.dmg.sha256` and check for `OK`.
+2. Save your work, choose **File → Exit** in Manager and wait for the **Smart IP** menu to disappear. In Finder, open `~/Applications` and move any existing `Smart IP Manager.app` to a backup location outside that folder.
+3. Open the image, copy **Smart IP Manager.app** into `~/Applications`, eject the image and open the installed copy. Check the speaker list and the **Smart IP** menu. To roll back, quit Manager and replace the launcher with the backup. Leave the prefix and projects in place.
+
+The image uses the project's speaker icon. A local build uses the icon from the installation. Both variants have an ad hoc signature. Apple has not notarized the app, so macOS may block a downloaded copy. You can build the launcher locally from the tagged source using `./launcher/build.sh`.
+
+To package the release from source on macOS, run `./launcher/package.sh "$HOME/Downloads/SmartIP-Launcher-1.2.1"` from the repository root with Apple's developer tools installed. The output directory must be new. The script builds a fresh launcher without reading the Wine installation, creates a compressed read-only DMG, verifies the image and writes its SHA-256 file. Only the DMG and its checksum are release assets. The build directory stays local.
+
+## Using the launcher
 
 `launcher/main.swift` starts Wine as a child process. The **Smart IP** menu in the macOS menu bar remains available even if the Windows application window stops responding. The launcher exits when its child process ends. It does not install a login item.
 

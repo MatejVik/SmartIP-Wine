@@ -47,3 +47,11 @@ The user confirmed that the **File** menu worked and that choosing **Exit** clos
 The second session contained ten `Speaker not found in event monitor` entries. At 11:23:15, Manager reported both devices as Offline and began reinitializing them. At 11:23:16, it reported both as Online again. We could not establish what triggered this refresh. The test confirmed that discovery, connection, and shutdown worked. Long-term stability remained unverified.
 
 Manager also created a local firmware file in the isolated Documents folder. We did not initiate a device update during this test. The Genelec folder created in the user's personal Documents folder on the first attempt contained only a cache and an empty temporary file. After checking its origin and contents, we moved it to `~/Library/Application Support/SmartIP-Wine/FirstRun-Genelec`.
+
+## English launcher 1.2.1 and disk image
+
+On 29 December 2026 we verified that Manager was closed and saved the Czech launcher as `~/Library/Application Support/SmartIP-Wine/Launcher-1.2-cs.backup`. We installed the English launcher (build 4) in `~/Applications` and opened it at 15:10:10 local time. We checked the process tree and confirmed that its child ran from `SmartIP-Display`. The Wine prefix and speaker settings were left in place.
+
+At 15:10:19, both devices entered the initial Offline and Initializing states. Manager logged both as Online at 15:10:20 and reported current firmware for each at 15:10:28. A visual check at 15:10:53 showed **Found 2 devices** and two separate **Online** rows in the **Default** zone. At 15:13:18 the same session still had a live Bonjour connection, no failed connection requests and no transitions from Online to Offline. We did not test audio during this check.
+
+We verified the compressed DMG, mounted it read-only and checked the app signature and file list. It contained only the app and `Read Me.txt`. The project icon replaces the locally extracted icon in the release build. After removing the ad hoc signatures from disposable copies, the two launcher executables matched byte for byte. We ran the locally built launcher and did not open a second Manager instance from the disk image.

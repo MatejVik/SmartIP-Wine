@@ -11,6 +11,7 @@
 !launcher/*.swift
 !launcher/*.plist
 !launcher/*.sh
+!launcher/ReadMe.txt
 !display/
 !display/*.cpp
 !display/*.sh
