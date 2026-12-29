@@ -21,10 +21,16 @@ version = re.match(r"[\d.]+", run)
 print("Poslední zaznamenané spuštění", version.group() if version else "?")
 print("Bonjour browser spuštěn:", "[mDNS] Starting Bonjour browser" in run)
 print("Připojení k multicastu:", "joinMulticast: true" in run)
-print("Chyb připojení při této relaci:", run.count("Could not connect: "))
+print("Neúspěšné požadavky (Could not connect):", run.count("Could not connect: "))
+print("Neznámý reproduktor v monitoru událostí:", run.count("Speaker not found in event monitor:"))
+print("Zahájeno řádné ukončení:", "Shutting down..." in run and "Stopping Bonjour browser" in run)
+offline_after_online = 0
 states = {}
 for key, status in re.findall(r"([0-9A-Fa-f:-]{12,17}) Connection status: (\w+)", run):
+    if states.get(key.lower()) == "Online" and status == "Offline":
+        offline_after_online += 1
     states[key.lower()] = status
+print("Přechody Online → Offline:", offline_after_online)
 print("Počet unikátních zařízení:", len(states))
 print("Naposledy zaznamenané stavy:", dict(Counter(states.values())))
 # Na macOS lsof zkracuje název procesu. Kontrolujeme i pracovní adresář této instance.

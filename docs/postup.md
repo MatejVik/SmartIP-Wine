@@ -42,7 +42,7 @@ wine wineboot -i > "$root/Logs/wineboot.log" 2>&1
 wine cmd /c ver
 ```
 
-3. Oddělit plochu Windows od macOS. Ostatní běžné složky uživatele a mapování disku Z: mohou zůstat dostupné přes Wine. Pro tento prefix nepoužíváme automatickou tvorbu zástupců v macOS, Mono ani Gecko.
+3. V čistém prefixu oddělit běžné složky Windows od macOS. Wine používá vlastní adresáře pro projekty a při startu nepotřebuje přístup k osobním Dokumentům. Výchozí mapování Z: nadále umožňuje přístup k souborům v rozsahu práv uživatele a nastavení soukromí macOS. Pro tento prefix nepoužíváme automatickou tvorbu zástupců v macOS, Mono ani Gecko.
 
 ```bash
 desk="$WINEPREFIX/drive_c/users/$USER/Desktop"
@@ -50,6 +50,17 @@ if [ "$(readlink "$desk")" = "$HOME/Desktop" ]; then
   mv "$desk" "$root/OriginalDesktopLink"
   mkdir -m 700 "$desk"
 fi
+u="$WINEPREFIX/drive_c/users/$USER"
+mkdir -p "$root/OriginalLinks"
+for folder in Documents Downloads Music Pictures Videos; do
+  target="$HOME/$folder"
+  if [ "$folder" = Videos ]; then target="$HOME/Movies"; fi
+  if [ -L "$u/$folder" ] && [ "$(readlink "$u/$folder")" = "$target" ]; then
+    test ! -e "$root/OriginalLinks/$folder"
+    mv "$u/$folder" "$root/OriginalLinks/$folder"
+    mkdir -m 700 "$u/$folder"
+  fi
+done
 ```
 
 4. Použít originální instalátor. Instalací přijímá uživatel licence dodavatelů, včetně licence Genelec přiložené k EXE. Interaktivní varianta umožní pročtení podmínek.
@@ -72,6 +83,14 @@ fi
 ```
 
 6. V kořeni repozitáře sestavit spouštěč příkazem `./launcher/build.sh`. Skript ověří instalaci, sestaví lokální aplikaci a podepíše ji ad hoc. Existující spouštěč nepřepisuje. Volitelně lze jako první argument uvést jinou absolutní cestu k novému souboru .app. Samotný spouštěč obsahuje cestu relativní k domovskému adresáři a vyžaduje funkční runtime a prefix.
+
+## Spouštěč 1.1
+
+`launcher/main.swift` spouští Wine jako vlastní podřízený proces. Nabídka **Smart IP** v liště macOS zůstává dostupná i při problému s oknem Windows. Po ukončení podřízeného procesu spouštěč sám skončí. Neinstaluje žádnou položku po přihlášení.
+
+Položka **Otevřít složku projektů** otevře Dokumenty prefixu. Výchozí pracovní data jsou v `Prefix/drive_c/users/<uživatel>/Documents/Genelec`. Při přenosu projektů zkontrolovat jejich skutečné umístění a zálohovat je.
+
+Volba **Ukončit Smart IP Manager…** žádá v tomto konkrétním prefixu `taskkill /IM SmartIP.exe` bez přepínače /F. Pokud proces do osmi sekund neodejde, objeví se potvrzení s výchozí volbou **Nechat běžet**. Po výslovném potvrzení použije spouštěč TERM jen na vlastní podřízený proces. Nikdy nezastavuje všechny instance Wine. Vynucené ukončení může zahodit neuložené změny.
 
 ## Diagnostika
 
