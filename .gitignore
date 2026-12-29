@@ -1,0 +1,13 @@
+# Povolené jsou pouze zdroje, návody a anonymizované protokoly.
+*
+!.gitignore
+!README.md
+!docs/
+!docs/*.md
+!scripts/
+!scripts/*.sh
+!scripts/*.py
+!launcher/
+!launcher/*.swift
+!launcher/*.plist
+!launcher/*.sh
